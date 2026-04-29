@@ -6,7 +6,7 @@ checkpoints. For example:
 
 ```
 outputs/
-├─ exp01/
+├─ sun_baseline/
 │  ├─ tb/
 │  ├─ predictions.csv
 │  └─ notes.md

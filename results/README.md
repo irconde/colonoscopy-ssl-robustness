@@ -7,7 +7,7 @@ look like:
 ```
 results/
 ├─ classification/
-│  ├─ exp01_metrics.csv
+│  ├─ sun_baseline_metrics.csv
 │  └─ confusion_matrix.png
 └─ mae/
    └─ linprobe/
