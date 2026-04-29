@@ -8,15 +8,15 @@ under ``debug/*`` is non-canonical and may correspond to a different τ.
 from __future__ import annotations
 
 THRESHOLD_SPECS = {
-    "exp1": {
+    "sun_baseline": {
         "primary":     {"policy": "f1_opt_on_val", "split": "${val_path}", "require": ["tau", "split", "epoch"]},
         "sensitivity": {"policy": "youden_on_val", "split": "${val_path}", "require": ["tau", "split", "epoch"]},
     },
-    "exp2": {
+    "sun_domain_ssl": {
         "primary":     {"policy": "f1_opt_on_val", "split": "${val_path}", "require": ["tau", "split", "epoch"]},
         "sensitivity": {"policy": "youden_on_val", "split": "${val_path}", "require": ["tau", "split", "epoch"]},
     },
-    "exp5b": {
+    "sun_robustness": {
         "primary":     {"policy": "sun_val_frozen", "source_split": "sun_full/val", "require": ["tau", "source_split"]},
     },
 }

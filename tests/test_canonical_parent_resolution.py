@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from ssl4polyp.classification.train_classification import (
+from colonoscopy_ssl_robustness.classification.train_classification import (
     _resolve_canonical_sun_parent_checkpoint,
 )
 
@@ -19,7 +19,7 @@ from ssl4polyp.classification.train_classification import (
     ],
 )
 def test_resolve_canonical_parent_checkpoint(tmp_path: Path, model_key: str, seed: int, expected_stem: str) -> None:
-    output_dir = tmp_path / "classification" / f"exp5b_{model_key}_seed{seed}"
+    output_dir = tmp_path / "classification" / f"sun_robustness_{model_key}_seed{seed}"
     args = Namespace(output_dir=str(output_dir))
     selected_model = {"key": model_key}
     parent_path = _resolve_canonical_sun_parent_checkpoint(
@@ -29,9 +29,9 @@ def test_resolve_canonical_parent_checkpoint(tmp_path: Path, model_key: str, see
         seed,
     )
     experiment_prefix = {
-        "sup_imnet": "exp1_sup_imnet",
-        "ssl_imnet": "exp1_ssl_imnet",
-        "ssl_colon": "exp2_ssl_colon",
+        "sup_imnet": "sun_baseline_sup_imnet",
+        "ssl_imnet": "sun_baseline_ssl_imnet",
+        "ssl_colon": "sun_domain_ssl_ssl_colon",
     }[model_key]
     expected = (
         tmp_path
@@ -44,6 +44,6 @@ def test_resolve_canonical_parent_checkpoint(tmp_path: Path, model_key: str, see
 
 
 def test_resolve_canonical_parent_unsupported_model(tmp_path: Path) -> None:
-    args = Namespace(output_dir=str(tmp_path / "classification" / "exp5b_unknown_seed7"))
+    args = Namespace(output_dir=str(tmp_path / "classification" / "sun_robustness_unknown_seed7"))
     with pytest.raises(KeyError):
         _resolve_canonical_sun_parent_checkpoint(args, {"key": "unknown"}, "unknown", 7)

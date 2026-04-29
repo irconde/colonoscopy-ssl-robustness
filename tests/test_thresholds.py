@@ -5,7 +5,7 @@ import pytest
 torch = pytest.importorskip("torch")
 from torch.utils.data import DataLoader, Dataset
 
-from ssl4polyp.classification.metrics import thresholds
+from colonoscopy_ssl_robustness.classification.metrics import thresholds
 
 
 def test_compute_youden_threshold_matches_manual_roc():

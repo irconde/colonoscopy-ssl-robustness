@@ -7,8 +7,8 @@ pytest.importorskip("torch")
 
 import torch
 
-from ssl4polyp.classification import train_classification
-from ssl4polyp.classification.metrics import performance
+from colonoscopy_ssl_robustness.classification import train_classification
+from colonoscopy_ssl_robustness.classification.metrics import performance
 
 Batch = Tuple[torch.Tensor, torch.Tensor, dict]
 

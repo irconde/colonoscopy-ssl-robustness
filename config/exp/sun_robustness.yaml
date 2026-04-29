@@ -1,0 +1,19 @@
+defaults:
+  - base
+  - data/sun_test_perturbations
+reporting:
+  inputs_subdir: sun_robustness
+models:
+  - model/sup_imnet
+  - model/ssl_imnet
+  - model/ssl_colon
+protocol:
+  init_from: canonical_sun_models
+  finetune: none
+  eval_split: test
+  perturbations:
+    policy: manifest_defined
+  thresholds:
+    primary: sun_val_frozen
+    sensitivity: sun_val_frozen
+threshold_policy: sun_val_frozen

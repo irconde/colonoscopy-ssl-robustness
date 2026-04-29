@@ -16,9 +16,9 @@ for path in (SRC_ROOT, REPO_ROOT):
         sys.path.insert(0, path_str)
 
 try:
-    from ssl4polyp.configs.layered import load_layered_config, resolve_model_entries
+    from colonoscopy_ssl_robustness.configs.layered import load_layered_config, resolve_model_entries
 except ModuleNotFoundError as exc:  # pragma: no cover - dependency issues
-    if exc.name in {"ssl4polyp", "yaml"}:
+    if exc.name in {"colonoscopy_ssl_robustness", "yaml"}:
         raise SystemExit(
             "Unable to import required dependencies. Ensure PyYAML is installed and "
             "the repository is available on PYTHONPATH before running this helper."
@@ -53,7 +53,7 @@ def main() -> None:
     parser.add_argument(
         "config",
         help=(
-            "Experiment configuration reference (e.g., 'exp/exp1.yaml'). "
+            "Experiment configuration reference (e.g., 'exp/sun_baseline.yaml'). "
             "The path is resolved using the layered config loader."
         ),
     )

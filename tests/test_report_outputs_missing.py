@@ -13,10 +13,10 @@ SRC_ROOT = REPO_ROOT / "src"
 if str(SRC_ROOT) not in sys.path:
     sys.path.insert(0, str(SRC_ROOT))
 
-from ssl4polyp.classification.analysis import (  # type: ignore[import]
-    exp1_report,
-    exp2_report,
-    exp5b_report,
+from colonoscopy_ssl_robustness.classification.analysis import (  # type: ignore[import]
+    sun_baseline_report,
+    sun_domain_ssl_report,
+    sun_robustness_report,
 )
 
 
@@ -116,7 +116,7 @@ def _write_metrics(path: Path, *, overrides: Dict[str, Any] | None = None) -> No
     "module, filename, overrides",
     (
         (
-            exp1_report,
+            sun_baseline_report,
             "ssl_colon_s13_last.metrics.json",
             {
                 "thresholds": {
@@ -134,7 +134,7 @@ def _write_metrics(path: Path, *, overrides: Dict[str, Any] | None = None) -> No
             },
         ),
         (
-            exp2_report,
+            sun_domain_ssl_report,
             "ssl_colon_s13_last.metrics.json",
             {
                 "thresholds": {
@@ -152,7 +152,7 @@ def _write_metrics(path: Path, *, overrides: Dict[str, Any] | None = None) -> No
             },
         ),
         (
-            exp5b_report,
+            sun_robustness_report,
             "ssl_colon_s13_last.metrics.json",
             {
                 "test_perturbations": {

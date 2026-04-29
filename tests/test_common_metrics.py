@@ -7,7 +7,7 @@ from typing import Optional
 import numpy as np
 import pytest  # type: ignore[import]
 
-from ssl4polyp.classification.analysis.common_metrics import (  # type: ignore[import]
+from colonoscopy_ssl_robustness.classification.analysis.common_metrics import (  # type: ignore[import]
     ClusterSet,
     build_cluster_set,
     compute_binary_metrics,

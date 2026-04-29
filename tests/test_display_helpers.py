@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from ssl4polyp.classification.analysis.display import (
+from colonoscopy_ssl_robustness.classification.analysis.display import (
     format_decimal,
     format_interval,
     format_with_ci,

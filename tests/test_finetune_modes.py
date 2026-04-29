@@ -4,7 +4,7 @@ pytest.importorskip("torch")
 
 import torch.nn as nn
 
-from ssl4polyp.classification.finetune import configure_finetune_parameters
+from colonoscopy_ssl_robustness.classification.finetune import configure_finetune_parameters
 
 
 class DummyBlock(nn.Module):

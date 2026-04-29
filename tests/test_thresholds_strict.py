@@ -5,9 +5,9 @@ from pathlib import Path
 
 import pytest
 
-from ssl4polyp.classification.analysis.result_loader import GuardrailViolation, ResultLoader
+from colonoscopy_ssl_robustness.classification.analysis.result_loader import GuardrailViolation, ResultLoader
 
-_EXP_IDS = ("exp1", "exp2", "exp5b")
+_EXP_IDS = ("sun_baseline", "sun_domain_ssl", "sun_robustness")
 
 
 def _base_payload(exp_id: str) -> dict[str, object]:
@@ -39,7 +39,7 @@ def _base_payload(exp_id: str) -> dict[str, object]:
         "thresholds": {},
     }
     thresholds: dict[str, object] = payload["thresholds"]  # type: ignore[assignment]
-    if exp_id == "exp5b":
+    if exp_id == "sun_robustness":
         thresholds["primary"] = {
             "policy": "sun_val_frozen",
             "tau": 0.4,
@@ -53,7 +53,7 @@ def _base_payload(exp_id: str) -> dict[str, object]:
             "split": val_path,
             "epoch": 5,
         }
-    if exp_id in {"exp1", "exp2"}:
+    if exp_id in {"sun_baseline", "sun_domain_ssl"}:
         payload["test_sensitivity"] = {
             "tau": 0.3,
             "tp": 12,
@@ -90,7 +90,7 @@ def test_loader_rejects_wrong_policy(exp_id: str) -> None:
         loader.validate(Path("metrics.json"), payload)
 
 
-@pytest.mark.parametrize("exp_id", ["exp1", "exp2"])
+@pytest.mark.parametrize("exp_id", ["sun_baseline", "sun_domain_ssl"])
 def test_loader_requires_epoch(exp_id: str) -> None:
     loader = ResultLoader(exp_id=exp_id)
     payload = copy.deepcopy(_base_payload(exp_id))
@@ -99,7 +99,7 @@ def test_loader_requires_epoch(exp_id: str) -> None:
         loader.validate(Path("metrics.json"), payload)
 
 
-@pytest.mark.parametrize("exp_id", ["exp1", "exp2"])
+@pytest.mark.parametrize("exp_id", ["sun_baseline", "sun_domain_ssl"])
 def test_loader_rejects_wrong_split(exp_id: str) -> None:
     loader = ResultLoader(exp_id=exp_id)
     payload = copy.deepcopy(_base_payload(exp_id))
@@ -108,7 +108,7 @@ def test_loader_rejects_wrong_split(exp_id: str) -> None:
         loader.validate(Path("metrics.json"), payload)
 
 
-@pytest.mark.parametrize("exp_id", ["exp1", "exp2"])
+@pytest.mark.parametrize("exp_id", ["sun_baseline", "sun_domain_ssl"])
 def test_loader_requires_sensitivity_epoch(exp_id: str) -> None:
     loader = ResultLoader(exp_id=exp_id)
     payload = copy.deepcopy(_base_payload(exp_id))
@@ -119,7 +119,7 @@ def test_loader_requires_sensitivity_epoch(exp_id: str) -> None:
         loader.validate(Path("metrics.json"), payload)
 
 
-@pytest.mark.parametrize("exp_id", ["exp1", "exp2"])
+@pytest.mark.parametrize("exp_id", ["sun_baseline", "sun_domain_ssl"])
 def test_loader_rejects_wrong_sensitivity_split(exp_id: str) -> None:
     loader = ResultLoader(exp_id=exp_id)
     payload = copy.deepcopy(_base_payload(exp_id))
@@ -130,7 +130,7 @@ def test_loader_rejects_wrong_sensitivity_split(exp_id: str) -> None:
         loader.validate(Path("metrics.json"), payload)
 
 
-@pytest.mark.parametrize("exp_id", ["exp5b"])
+@pytest.mark.parametrize("exp_id", ["sun_robustness"])
 def test_loader_requires_frozen_sources(exp_id: str) -> None:
     loader = ResultLoader(exp_id=exp_id)
     payload = copy.deepcopy(_base_payload(exp_id))
@@ -139,7 +139,7 @@ def test_loader_requires_frozen_sources(exp_id: str) -> None:
         loader.validate(Path("metrics.json"), payload)
 
 
-@pytest.mark.parametrize("exp_id", ["exp5b"])
+@pytest.mark.parametrize("exp_id", ["sun_robustness"])
 def test_loader_rejects_wrong_source_split(exp_id: str) -> None:
     loader = ResultLoader(exp_id=exp_id)
     payload = copy.deepcopy(_base_payload(exp_id))

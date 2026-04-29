@@ -8,7 +8,7 @@ import pytest
 cv2 = pytest.importorskip("cv2")
 import numpy as np
 
-from ssl4polyp.polypdb.robustness.build_variants import (
+from colonoscopy_ssl_robustness.polypdb.robustness.build_variants import (
     add_occlusion,
     adjust_brightness,
     adjust_contrast,

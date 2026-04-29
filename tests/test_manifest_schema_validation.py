@@ -39,7 +39,7 @@ if "yaml" not in sys.modules:  # pragma: no cover - test shim for environments w
 
     sys.modules["yaml"] = SimpleNamespace(safe_load=_safe_load, safe_dump=_safe_dump)
 
-from ssl4polyp.configs.manifests import load_pack
+from colonoscopy_ssl_robustness.configs.manifests import load_pack
 
 
 def _write_manifest(

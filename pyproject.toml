@@ -3,9 +3,9 @@ requires = ["setuptools>=61", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "ssl4polyp"
+name = "colonoscopy-ssl-robustness"
 version = "0.1.0"
-description = "Research code for SSL4POLYP experiments and utilities"
+description = "Research code for Learning Robust Colonoscopy Representations via Domain-Specific Self-Supervised Pretraining"
 readme = "README.md"
 requires-python = ">=3.8"
 license = {file = "LICENSE"}
@@ -30,8 +30,8 @@ dependencies = [
 ]
 
 [project.scripts]
-ssl4polyp-train = "ssl4polyp.classification.train_classification:main"
-polypdb = "ssl4polyp.polypdb.cli:main"
+colonoscopy-ssl-robustness-train = "colonoscopy_ssl_robustness.classification.train_classification:main"
+polypdb = "colonoscopy_ssl_robustness.polypdb.cli:main"
 
 [tool.setuptools]
 package-dir = {"" = "src"}

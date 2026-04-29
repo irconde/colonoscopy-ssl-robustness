@@ -5,8 +5,8 @@ pytest.importorskip("torch")
 import torch
 import torch.nn as nn
 
-from ssl4polyp.classification import finetune
-from ssl4polyp.classification import train_classification as tc
+from colonoscopy_ssl_robustness.classification import finetune
+from colonoscopy_ssl_robustness.classification import train_classification as tc
 
 
 class DummyModel(nn.Module):

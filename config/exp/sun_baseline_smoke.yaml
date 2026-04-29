@@ -1,0 +1,12 @@
+defaults:
+  - sun_baseline
+  - data/sun_full
+
+dataset:
+  percent: 10
+
+batch_size: 32
+epochs: 3
+limit_train_batches: 8
+limit_val_batches: 4
+limit_test_batches: 4

@@ -6,7 +6,7 @@ np = pytest.importorskip("numpy")
 torch = pytest.importorskip("torch")
 from torch.utils.data import DataLoader, TensorDataset
 
-from ssl4polyp.classification.train_classification import (
+from colonoscopy_ssl_robustness.classification.train_classification import (
     TensorboardLogger,
     train_epoch,
 )

@@ -9,7 +9,7 @@ from typing import Any, Dict
 import numpy as np
 import pytest  # type: ignore[import-not-found]
 
-from ssl4polyp.classification.analysis.result_loader import (  # type: ignore[import-not-found]
+from colonoscopy_ssl_robustness.classification.analysis.result_loader import (  # type: ignore[import-not-found]
     CurveMetadata,
     GuardrailViolation,
     LoadedResult,
@@ -83,7 +83,7 @@ def test_result_loader_extracts_metrics_and_curves(tmp_path: Path) -> None:
     metrics_path = tmp_path / "metrics.json"
     metrics_path.write_text(json.dumps(payload), encoding="utf-8")
 
-    loader = ResultLoader(exp_id="exp1", required_curve_keys=("pr",))
+    loader = ResultLoader(exp_id="sun_baseline", required_curve_keys=("pr",))
     result = loader.load(metrics_path)
 
     assert isinstance(result, LoadedResult)
@@ -105,7 +105,7 @@ def test_result_loader_allows_missing_curves_when_not_enforced(tmp_path: Path) -
     metrics_path.write_text(json.dumps(payload), encoding="utf-8")
 
     loader = ResultLoader(
-        exp_id="exp1",
+        exp_id="sun_baseline",
         required_curve_keys=("pr",),
         enforce_curve_exports=False,
     )
@@ -130,7 +130,7 @@ def test_result_loader_ignores_debug_sections(tmp_path: Path) -> None:
     metrics_path = tmp_path / "metrics.json"
     metrics_path.write_text(json.dumps(payload), encoding="utf-8")
 
-    loader = ResultLoader(exp_id="exp1")
+    loader = ResultLoader(exp_id="sun_baseline")
     result = loader.load(metrics_path)
 
     assert "debug" not in result.payload
@@ -140,7 +140,7 @@ def test_result_loader_ignores_debug_sections(tmp_path: Path) -> None:
 
 def test_result_loader_allows_distinct_train_csv_hashes_for_subsets(tmp_path: Path) -> None:
     curve_path = _write_curve(tmp_path)
-    loader = ResultLoader(exp_id="exp1", required_curve_keys=("pr",))
+    loader = ResultLoader(exp_id="sun_baseline", required_curve_keys=("pr",))
 
     payload_subset_5 = _make_payload(curve_path)
     payload_subset_5.setdefault("provenance", {})["subset_percent"] = 5.0
@@ -160,7 +160,7 @@ def test_result_loader_allows_distinct_train_csv_hashes_for_subsets(tmp_path: Pa
 
 
 def test_result_loader_normalises_legacy_blocks() -> None:
-    loader = ResultLoader(exp_id="exp1")
+    loader = ResultLoader(exp_id="sun_baseline")
     payload = {
         "data": {
             "train": {"path": "sun_full/train.csv", "sha256": "train-digest"},

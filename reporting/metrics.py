@@ -9,7 +9,7 @@ from typing import Iterable, Sequence
 
 import numpy as np
 
-from ssl4polyp.classification.analysis.common_metrics import (  # type: ignore[import]
+from colonoscopy_ssl_robustness.classification.analysis.common_metrics import (  # type: ignore[import]
     _coerce_float,
     _coerce_int,
 )

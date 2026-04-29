@@ -3,8 +3,8 @@ from types import SimpleNamespace
 import pytest
 import torch
 
-from ssl4polyp.classification import eval_classification
-from ssl4polyp.classification.metrics import performance
+from colonoscopy_ssl_robustness.classification import eval_classification
+from colonoscopy_ssl_robustness.classification.metrics import performance
 
 
 class ConstantMetric:

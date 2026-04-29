@@ -6,7 +6,7 @@ import pytest
 import torch
 from sklearn.metrics import average_precision_score, balanced_accuracy_score
 
-from ssl4polyp.classification.metrics.performance import meanAUPRC, meanAUROC, meanBalancedAccuracy
+from colonoscopy_ssl_robustness.classification.metrics.performance import meanAUPRC, meanAUROC, meanBalancedAccuracy
 
 
 def test_balanced_accuracy_binary_with_tau():

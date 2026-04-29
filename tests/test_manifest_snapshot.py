@@ -6,8 +6,8 @@ import pytest
 torch = pytest.importorskip("torch")
 import yaml
 
-from ssl4polyp.classification.eval_outputs import write_outputs
-from ssl4polyp.configs.manifests import load_pack
+from colonoscopy_ssl_robustness.classification.eval_outputs import write_outputs
+from colonoscopy_ssl_robustness.configs.manifests import load_pack
 
 
 def test_manifest_snapshot(tmp_path):

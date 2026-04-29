@@ -32,9 +32,9 @@ if "yaml" not in sys.modules:
 
 pytest.importorskip("torch")
 
-from ssl4polyp.classification import train_classification
-from ssl4polyp.classification.data import PackDataset
-from ssl4polyp.configs import data_packs_root
+from colonoscopy_ssl_robustness.classification import train_classification
+from colonoscopy_ssl_robustness.classification.data import PackDataset
+from colonoscopy_ssl_robustness.configs import data_packs_root
 
 
 class _DummyTransform:

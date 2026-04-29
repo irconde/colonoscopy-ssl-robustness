@@ -4,11 +4,11 @@ from pathlib import Path
 
 import pytest  # type: ignore[import]
 
-from ssl4polyp.classification.analysis.common_loader import (  # type: ignore[import]
+from colonoscopy_ssl_robustness.classification.analysis.common_loader import (  # type: ignore[import]
     get_default_loader,
     load_common_run,
 )
-from ssl4polyp.classification.analysis.result_loader import (  # type: ignore[import]
+from colonoscopy_ssl_robustness.classification.analysis.result_loader import (  # type: ignore[import]
     GuardrailViolation,
 )
 
@@ -99,7 +99,7 @@ def test_missing_thresholds_triggers_guardrail(tmp_path: Path) -> None:
     payload = _base_payload()
     payload.pop("thresholds", None)
     metrics_path = _materialise_run(tmp_path, payload, stem="missing_thresholds")
-    loader = get_default_loader(exp_id="exp1")
+    loader = get_default_loader(exp_id="sun_baseline")
     with pytest.raises(GuardrailViolation):
         load_common_run(metrics_path, loader=loader)
 
@@ -108,13 +108,13 @@ def test_missing_val_block_triggers_guardrail(tmp_path: Path) -> None:
     payload = _base_payload()
     payload.pop("val", None)
     metrics_path = _materialise_run(tmp_path, payload, stem="missing_val")
-    loader = get_default_loader(exp_id="exp1")
+    loader = get_default_loader(exp_id="sun_baseline")
     with pytest.raises(GuardrailViolation):
         load_common_run(metrics_path, loader=loader)
 
 
 def test_digest_mismatch_across_runs(tmp_path: Path) -> None:
-    loader = get_default_loader(exp_id="exp1")
+    loader = get_default_loader(exp_id="sun_baseline")
     first_path = _materialise_run(tmp_path, _base_payload(digest="aaaa"), stem="first")
     load_common_run(first_path, loader=loader)
     second_path = _materialise_run(tmp_path, _base_payload(digest="bbbb"), stem="second")
@@ -125,6 +125,6 @@ def test_digest_mismatch_across_runs(tmp_path: Path) -> None:
 def test_primary_policy_mismatch(tmp_path: Path) -> None:
     payload = _base_payload(policy="max_recall")
     metrics_path = _materialise_run(tmp_path, payload, stem="bad_policy")
-    loader = get_default_loader(exp_id="exp1")
+    loader = get_default_loader(exp_id="sun_baseline")
     with pytest.raises(GuardrailViolation):
         load_common_run(metrics_path, loader=loader)

@@ -2,7 +2,7 @@
 set -euo pipefail
 
 CONFIG_ROOT=$(python - <<'PY'
-from ssl4polyp.configs import config_root
+from colonoscopy_ssl_robustness.configs import config_root
 print(config_root())
 PY
 )
@@ -71,7 +71,7 @@ for CONFIG_PATH in "${EXP_CONFIGS[@]}"; do
   echo "Launching experiment ${EXP_NAME}"
   mapfile -t SEEDS < <(python - "$CONFIG_PATH" <<'PY'
 import sys
-from ssl4polyp.configs.layered import load_layered_config
+from colonoscopy_ssl_robustness.configs.layered import load_layered_config
 
 cfg = load_layered_config(sys.argv[1])
 protocol = cfg.get("protocol", {}) or {}
@@ -98,7 +98,7 @@ PY
     OUT_DIR="${OUT_BASE}/${EXP_NAME}/seed${SEED}"
     mkdir -p "$OUT_DIR"
     echo "  -> seed ${SEED}"
-    python -m ssl4polyp.classification.train_classification \
+    python -m colonoscopy_ssl_robustness.classification.train_classification \
       --exp-config "$CONFIG_PATH" \
       --seed "$SEED" \
       --output-dir "$OUT_DIR" \
@@ -111,7 +111,7 @@ PY
     RESULTS_DIR="${RESULTS_BASE}/${EXP_NAME}"
     mkdir -p "$RESULTS_DIR"
     cp "$METRICS_SRC" "${RESULTS_DIR}/seed${SEED}.json"
-    python -m ssl4polyp.utils.reporting_inputs \
+    python -m colonoscopy_ssl_robustness.utils.reporting_inputs \
       --run-dir "${OUT_DIR}" \
       --exp-config "${CONFIG_PATH}" \
       --reporting-root "${REPORTING_INPUTS_BASE}"

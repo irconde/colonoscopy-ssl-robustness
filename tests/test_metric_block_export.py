@@ -9,7 +9,7 @@ if str(SRC_ROOT) not in sys.path:
 
 pytest.importorskip("distutils", reason="train_classification depends on distutils")
 
-from ssl4polyp.classification import train_classification as tc
+from colonoscopy_ssl_robustness.classification import train_classification as tc
 
 
 def test_build_metric_block_includes_primary_statistics():

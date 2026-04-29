@@ -33,7 +33,7 @@ if "yaml" not in sys.modules:
 
 pytest.importorskip("torch")
 
-from ssl4polyp.classification import train_classification
+from colonoscopy_ssl_robustness.classification import train_classification
 
 
 def test_cli_seed_precedence_over_config(monkeypatch):

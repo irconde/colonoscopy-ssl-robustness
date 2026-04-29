@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from ssl4polyp.classification.analysis.bootstrapper import Bootstrapper
+from colonoscopy_ssl_robustness.classification.analysis.bootstrapper import Bootstrapper
 
 
 def _manual_paired_bootstrap(metrics, clusters, bootstrap, rng_seed=1337):

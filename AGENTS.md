@@ -1,10 +1,10 @@
-# SSL4POLYP Agent Notes
+# colonoscopy-ssl-robustness Agent Notes
 
 ## Repository Purpose
-This repository hosts the reference implementation for the paper *Evaluating Domain-Specific Self-Supervised Pre-training for Polyp Detection: A Morphology-Aware and Sample-Efficient Perspective*. The codebase focuses on vision transformers for colonoscopy imagery, offering training, evaluation, and data preparation utilities.
+This repository hosts the reference implementation for the paper *Learning Robust Colonoscopy Representations via Domain-Specific Self-Supervised Pretraining*. The codebase focuses on vision transformers for colonoscopy imagery, offering training, evaluation, and data preparation utilities.
 
 ## High-Level Layout
-- `src/ssl4polyp/`: Python package containing all runnable modules and entry points.
+- `src/colonoscopy_ssl_robustness/`: Python package containing all runnable modules and entry points.
 - `config/`: Layered YAML configuration files that define shared defaults, data packs, model checkpoints, and experiment manifests.
 - `data_packs/`: Dataset manifests and CSV splits referenced by the training scripts.
 - `checkpoints/`, `data/`, `outputs/`, `results/`: Git-ignored working directories seeded with README files describing expected content. Command-line tools resolve relative paths against these folders by default.
@@ -12,7 +12,7 @@ This repository hosts the reference implementation for the paper *Evaluating Dom
 - `tests/`: Automated tests for key components.
 - `requirements*.txt`, `environment.yml`: Locked environments for reproducibility.
 
-## Source Tree Breakdown (`src/ssl4polyp`)
+## Source Tree Breakdown (`src/colonoscopy_ssl_robustness`)
 - `classification/`: Fine-tuning and evaluation pipelines for classification experiments.
   - `train_classification.py`: Main entry point for supervised training. Accepts dataset manifests, model configs, and runtime flags.
   - `finetune.py`: Utilities for orchestrating fine-tuning runs.
@@ -38,12 +38,12 @@ This repository hosts the reference implementation for the paper *Evaluating Dom
 1. Install dependencies via the locked `requirements.txt` (or `requirements-pip.txt` for tooling extras) and register the package in editable mode with `pip install --no-deps -e .`.
 2. Set `CUBLAS_WORKSPACE_CONFIG=:4096:8` before training when deterministic algorithms are enabled.
 3. Launch experiments using the CLIs:
-   - Pretraining MAE on HyperKvasir: `python -m ssl4polyp.models.mae.run_hyperkvasir_pretraining ...`
-   - Classification training: `python -m ssl4polyp.classification.train_classification ...`
-   - Evaluation: `python -m ssl4polyp.classification.eval_classification ...`
+   - Pretraining MAE on HyperKvasir: `python -m colonoscopy_ssl_robustness.models.mae.run_hyperkvasir_pretraining ...`
+   - Classification training: `python -m colonoscopy_ssl_robustness.classification.train_classification ...`
+   - Evaluation: `python -m colonoscopy_ssl_robustness.classification.eval_classification ...`
 4. Use `scripts/run_exps.sh` for batch execution of experiment manifests.
 
 ## Contribution Notes
-- Follow existing module structure when adding new training or evaluation scripts (place classification-centric utilities under `src/ssl4polyp/classification/`, MAE pretraining logic under `src/ssl4polyp/models/mae/`, etc.).
+- Follow existing module structure when adding new training or evaluation scripts (place classification-centric utilities under `src/colonoscopy_ssl_robustness/classification/`, MAE pretraining logic under `src/colonoscopy_ssl_robustness/models/mae/`, etc.).
 - Keep new dataset descriptors in `config/data/` and register their CSVs under `data_packs/`.
 - Update this file if the repository structure or workflows change significantly.

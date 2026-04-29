@@ -6,8 +6,8 @@ from typing import Optional
 import pytest
 import torch
 
-from ssl4polyp.classification import train_classification as tc
-from ssl4polyp.classification.metrics import performance
+from colonoscopy_ssl_robustness.classification import train_classification as tc
+from colonoscopy_ssl_robustness.classification.metrics import performance
 
 
 class StaticModel(torch.nn.Module):
@@ -280,9 +280,9 @@ def test_build_metrics_provenance_prefers_subset_trace(tmp_path: Path):
 
 def test_build_run_metadata_collects_core_fields():
     args = SimpleNamespace(
-        exp_config="config/exp/exp1.yaml",
+        exp_config="config/exp/sun_baseline.yaml",
         run_stem="ssl_colon__sun_full_s7",
-        run_tag="exp1_seed7",
+        run_tag="sun_baseline_seed7",
         model_tag="ssl_colon",
         arch="vit_b",
         pretraining="ImageNet_self",
@@ -294,8 +294,8 @@ def test_build_run_metadata_collects_core_fields():
 
     run_info = tc._build_run_metadata(args, selection_tag="ValLoss")
 
-    assert run_info["experiment"] == "exp1"
-    assert run_info["experiment_config"] == "config/exp/exp1.yaml"
+    assert run_info["experiment"] == "sun_baseline"
+    assert run_info["experiment_config"] == "config/exp/sun_baseline.yaml"
     assert run_info["stem"] == "ssl_colon__sun_full_s7"
     assert run_info["model"] == "ssl_colon"
     assert run_info["arch"] == "vit_b"
