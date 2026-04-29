@@ -1,9 +1,6 @@
 Official code repository for the paper entitled "Learning Robust Colonoscopy Representations via Domain-Specific Self-Supervised Pretraining"
 
-Repository authors:
-- Vincent Yip, PhD student at the Department of Computer Science at University of Arkansas at Little Rock ([vxyip@ualr.edu](mailto:vxyip@ualr.edu))
-- Florentino Fdez-Riverola, full professor at the Department of Computer Science at University of Vigo ([riverola@uvigo.gal](mailto:riverola@uvigo.gal))
-- Ivan Rodriguez-Conde, associate professor at the Department of Computer Science at University of Vigo ([ivarodriguez@uvigo.gal](mailto:ivarodriguez@uvigo.gal))
+Repository authors: anonymous
 
 This work is based on the study: "A Study on Self-Supervised Pretraining for Vision Problems in Gastrointestinal Endoscopy"
 
@@ -425,7 +422,7 @@ If you use this work, please consider citing us:
 
 ## Commercial use
 
-We allow commercial use of this work, as permitted by the [LICENSE](LICENSE). However, where possible, please inform us of this use for the facilitation of our impact case studies.
+No commercial use is allowed.
 
 ## Acknowledgements
 
