@@ -1,6 +1,6 @@
 defaults:
   - exp1
-  - data/sun_subsets
+  - data/sun_full
 
 dataset:
   percent: 10

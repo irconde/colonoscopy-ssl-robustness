@@ -19,7 +19,7 @@ from ssl4polyp.classification.train_classification import (
     ],
 )
 def test_resolve_canonical_parent_checkpoint(tmp_path: Path, model_key: str, seed: int, expected_stem: str) -> None:
-    output_dir = tmp_path / "classification" / f"exp5a_{model_key}_seed{seed}"
+    output_dir = tmp_path / "classification" / f"exp5b_{model_key}_seed{seed}"
     args = Namespace(output_dir=str(output_dir))
     selected_model = {"key": model_key}
     parent_path = _resolve_canonical_sun_parent_checkpoint(
@@ -44,6 +44,6 @@ def test_resolve_canonical_parent_checkpoint(tmp_path: Path, model_key: str, see
 
 
 def test_resolve_canonical_parent_unsupported_model(tmp_path: Path) -> None:
-    args = Namespace(output_dir=str(tmp_path / "classification" / "exp5a_unknown_seed7"))
+    args = Namespace(output_dir=str(tmp_path / "classification" / "exp5b_unknown_seed7"))
     with pytest.raises(KeyError):
         _resolve_canonical_sun_parent_checkpoint(args, {"key": "unknown"}, "unknown", 7)

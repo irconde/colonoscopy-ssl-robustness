@@ -55,7 +55,7 @@ def test_resolve_parent_reference_includes_hashes(parent_artifacts: Path) -> Non
 
 
 def test_provenance_includes_parent_block(tmp_path: Path, parent_artifacts: Path) -> None:
-    output_dir = tmp_path / "outputs" / "exp5a_demo"
+    output_dir = tmp_path / "outputs" / "exp5b_demo"
     output_dir.mkdir(parents=True, exist_ok=True)
     reference = _resolve_parent_reference(parent_artifacts)
 

@@ -16,9 +16,6 @@ if str(SRC_ROOT) not in sys.path:
 from ssl4polyp.classification.analysis import (  # type: ignore[import]
     exp1_report,
     exp2_report,
-    exp3_report,
-    exp4_report,
-    exp5a_report,
     exp5b_report,
 )
 
@@ -152,62 +149,6 @@ def _write_metrics(path: Path, *, overrides: Dict[str, Any] | None = None) -> No
                         "epoch": 3,
                     },
                 }
-            },
-        ),
-        (
-            exp3_report,
-            "ssl_colon__sun_morphology_s13_last.metrics.json",
-            {
-                "data": {
-                    "train": {"path": "sun_morphology/train.csv"},
-                    "val": {"path": "sun_morphology/val.csv"},
-                    "test": {"path": "sun_morphology/test.csv"},
-                },
-                "thresholds": {
-                    "primary": {
-                        "policy": "f1_opt_on_val",
-                        "split": "sun_morphology/val.csv",
-                        "epoch": 3,
-                    },
-                    "sensitivity": {
-                        "policy": "youden_on_val",
-                        "split": "sun_morphology/val.csv",
-                        "epoch": 3,
-                    },
-                },
-            },
-        ),
-        (
-            exp4_report,
-            "ssl_colon_p50_s13_last.metrics.json",
-            {
-                "provenance": {"subset_percent": 50.0},
-                "thresholds": {
-                    "primary": {
-                        "policy": "f1_opt_on_val",
-                        "split": "sun_full/val.csv",
-                        "epoch": 3,
-                    },
-                    "sensitivity": {
-                        "policy": "youden_on_val",
-                        "split": "sun_full/val.csv",
-                        "epoch": 3,
-                    },
-                },
-                "curve_exports": {
-                    "test": {
-                        "path": "ssl_colon_p50_s13_last_test_curve.csv",
-                    }
-                },
-            },
-        ),
-        (
-            exp5a_report,
-            "ssl_colon_seed13_last.metrics.json",
-            {
-                "run": {"exp": "exp5a"},
-                "test_sensitivity": None,
-                "thresholds": {"sensitivity": None},
             },
         ),
         (
