@@ -1,4 +1,4 @@
-Official code repository for the paper entitled "Learning Robust Colonoscopy Representations via Domain-Specific Self-Supervised Pretraining"
+Official code repository for the paper entitled "Benchmarking pretraining domain alignment for robust colonoscopy polyp detection under acquisition-induced perturbations"
 
 Repository authors:
 - Vincent Yip, PhD student at the Department of Computer Science at University of Arkansas at Little Rock ([vxyip@ualr.edu](mailto:vxyip@ualr.edu))
@@ -406,22 +406,6 @@ Prediction utilities are not implemented for classification models.
 ## License
 
 This repository is released under the Apache 2.0 license as found in the [LICENSE](LICENSE) file. Please however note that when using MAE, code from the [MAE](https://github.com/facebookresearch/mae) repository is used, which is released under a CC BY-NC 4.0 license, and any results from such runs are therefore covered by a CC BY-NC 4.0 license.
-
-## Citation
-
-If you use this work, please consider citing us:
-```bibtex
-@article{sanderson2024study,
-  title={A Study on Self-Supervised Pretraining for Vision Problems in Gastrointestinal Endoscopy},
-  author={Sanderson, Edward and Matuszewski, Bogdan J.},
-  journal={IEEE Access},
-  year={2024},
-  volume={12},
-  number={},
-  pages={46181-46201},
-  doi={10.1109/ACCESS.2024.3381517}
-}
-```
 
 ## Commercial use
 
