@@ -11,7 +11,8 @@
 # evaluation of the run. The checkpoint with the best validation AUROC is evaluated the same way,
 # with thresholds computed on validation at its own epoch, as a sensitivity analysis (valauroc).
 #
-# Resumable: a cell is skipped when its DONE marker exists. Several workers can share the grid:
+# Resumable: a cell is skipped when its DONE marker exists. Several workers share the grid by
+# (repetition, fold) cell:
 #   WORKER=0 NWORKERS=2 GPU=0 scripts/run_cv_grid.sh & WORKER=1 NWORKERS=2 GPU=1 scripts/run_cv_grid.sh
 # Variables: MODELS REGIMES REPS FOLDS LRS OUT REPORT_ROOT GPU WORKER NWORKERS PYTHON EXTRA_ARGS
 set -euo pipefail
@@ -57,15 +58,15 @@ report() { # run_dir exp subdir
 
 best_ckpt() { find "$1" -name "*_SUN*_s${2}.pth" -o -name "*_s${2}.pth" | grep -v valauroc | head -1; }
 
-cell=0
 for regime in $REGIMES; do
   for r in $REPS; do
     seed=${SEEDS[$r]}
     for k in $FOLDS; do
       exp="exp/cv_finetune_r${r}_f${k}.yaml"
       for model in $MODELS; do
-        cell=$((cell + 1))
-        [ $(( (cell - 1) % NWORKERS )) -eq "$WORKER" ] || continue
+        # A worker owns whole (repetition, fold) cells in both regimes, so the models that reuse a
+        # selected learning rate never wait for another worker.
+        [ $(( (r * 5 + k) % NWORKERS )) -eq "$WORKER" ] || continue
         base="$OUT/$regime/r$r/f$k/$model"
         [ -e "$base/DONE" ] && continue
         mkdir -p "$base"
