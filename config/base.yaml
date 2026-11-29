@@ -4,6 +4,11 @@ weight_decay: 0.05
 batch_size: 128
 epochs: 100
 amp: true
+# TF32 is set explicitly instead of relying on the torch default: torch 1.9 (submitted runs)
+# used matmul=true/cudnn=true; torch>=1.12 defaults to matmul=false/cudnn=true.
+tf32:
+  matmul: true
+  cudnn: true
 scheduler:
   name: cosine
   warmup_epochs: 5
