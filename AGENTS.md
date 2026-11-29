@@ -38,7 +38,7 @@ This repository hosts the reference implementation for the paper *Learning Robus
 1. Install dependencies via the locked `requirements.txt` (or `requirements-pip.txt` for tooling extras) and register the package in editable mode with `pip install --no-deps -e .`.
 2. Set `CUBLAS_WORKSPACE_CONFIG=:4096:8` before training when deterministic algorithms are enabled.
 3. Launch experiments using the CLIs:
-   - Pretraining MAE on HyperKvasir: `python -m colonoscopy_ssl_robustness.models.mae.run_hyperkvasir_pretraining ...`
+   - Pretraining MAE on HyperKvasir: `python -m colonoscopy_ssl_robustness.models.mae.run_mae_pretraining ...`
    - Classification training: `python -m colonoscopy_ssl_robustness.classification.train_classification ...`
    - Evaluation: `python -m colonoscopy_ssl_robustness.classification.eval_classification ...`
 4. Use `scripts/run_exps.sh` for batch execution of experiment manifests.

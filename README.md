@@ -41,7 +41,7 @@ Using `--no-deps` prevents pip from overwriting the pinned versions with newer r
 We include helper scripts that automate common workflows introduced in the
 paper:
 
-- `colonoscopy_ssl_robustness/models/mae/run_hyperkvasir_pretraining.py` – wraps MAE pretraining on the
+- `colonoscopy_ssl_robustness/models/mae/run_mae_pretraining.py` – wraps MAE pretraining on the
   Hyperkvasir-unlabelled dataset with the settings used in the paper. The
   script exposes `--batch-size`, `--epochs`, `--extra-args`, `--auto-resume`,
   `--save-freq-epochs` and `--save-freq-mins` so you can tweak the training run
@@ -146,14 +146,14 @@ Follow the guidance in this section for obtaining the weights for pretrained mod
 + For encoders pretrained in a self-supervised manner with
   [Hyperkvasir-unlabelled](https://datasets.simula.no/hyper-kvasir/), using
   [MAE](https://github.com/facebookresearch/mae), use the helper script
-  `colonoscopy_ssl_robustness/models/mae/run_hyperkvasir_pretraining.py` to generate the checkpoint. You can
+  `colonoscopy_ssl_robustness/models/mae/run_mae_pretraining.py` to generate the checkpoint. You can
   override the default `--batch-size` and `--epochs` values and pass additional
   options to `main_pretrain.py` via `--extra-args`. By default the script writes
   checkpoints to `checkpoints/mae/hyperkvasir_pretrain/` and TensorBoard logs to
   `outputs/mae/hyperkvasir_pretrain/`, but both can be customised. Example:
 
 ```bash
-python -m colonoscopy_ssl_robustness.models.mae.run_hyperkvasir_pretraining \
+python -m colonoscopy_ssl_robustness.models.mae.run_mae_pretraining \
     --data-root /path/to/hyperkvasir-unlabelled \
     --output-dir checkpoints/mae/hyperkvasir_pretrain \
     --log-dir outputs/mae/hyperkvasir_pretrain \
