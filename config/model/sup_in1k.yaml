@@ -1,0 +1,10 @@
+model:
+  key: sup_in1k
+  name: SUP-IN1k
+  arch: vit_b
+  pretraining: ImageNet1k_class
+  # Supervised ViT-B/16 trained on ImageNet-1k only (AugReg recipe, timm vit_base_patch16_224.augreg_in1k);
+  # state dict converted from the released model.safetensors (docs/revision/sup_in1k_weights.md).
+  checkpoint: checkpoints/pretrained/vit_b/sup_in1k_augreg.pth
+  checkpoint_sha256: acc5f0c28dc78589887c02ff3515bb5f621b815aa21099be3c3a8b720aa72400
+  frozen: false

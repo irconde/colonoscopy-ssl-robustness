@@ -765,7 +765,8 @@ def build(args):
         model = utils.get_ImageNet_or_random_ViT(
             True, args.n_class, False, None, ImageNet_weights=True
         )
-    elif args.pretraining == "random":
+    elif args.pretraining in ("random", "ImageNet1k_class"):
+        # ImageNet1k_class: the fine-tuned weights loaded below replace the initialisation.
         model = utils.get_ImageNet_or_random_ViT(
             True, args.n_class, False, None, ImageNet_weights=False
         )
@@ -946,7 +947,7 @@ def get_args():
         "--pretraining",
         type=str,
         required=True,
-        choices=["Hyperkvasir", "ImageNet_class", "ImageNet_self", "random"],
+        choices=["Hyperkvasir", "ImageNet_class", "ImageNet1k_class", "ImageNet_self", "random"],
     )
     parser.add_argument("--ss-framework", type=str, choices=["mae"])
     parser.add_argument("--dataset", type=str, required=True)

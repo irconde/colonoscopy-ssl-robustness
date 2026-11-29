@@ -1,6 +1,6 @@
 model:
   key: sup_imnet
-  name: SUP-imnet
+  name: SUP-IN21k
   arch: vit_b
   pretraining: ImageNet_class
   # AugReg ViT-B/16 (ImageNet-21k, fine-tuned on ImageNet-1k), downloaded once from

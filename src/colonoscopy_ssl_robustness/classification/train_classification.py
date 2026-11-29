@@ -5775,6 +5775,20 @@ def build(args, rank, device: torch.device, distributed: bool):
         model = utils.get_MAE_backbone(
             args.ckpt, True, n_class, args.frozen, None
         )
+    elif args.pretraining == "ImageNet1k_class":
+        # Supervised ViT-B/16 with weights given by the model config (state dict, .pth).
+        if not getattr(args, "ckpt", None):
+            raise ValueError("pretraining ImageNet1k_class needs a checkpoint in the model config.")
+        if not expected_init_sha:
+            raise ValueError("pretraining ImageNet1k_class needs checkpoint_sha256 in the model config.")
+        args.init_checkpoint_sha256 = expected_init_sha
+        model = utils.get_ImageNet_or_random_ViT(
+            True,
+            n_class,
+            args.frozen,
+            None,
+            ImageNet_weights=(args.ckpt, expected_init_sha),
+        )
     elif args.pretraining == "ImageNet_class":
         from colonoscopy_ssl_robustness.models.models import SUP_IMNET_DEFAULT_PATH, SUP_IMNET_SHA256
 
@@ -7995,7 +8009,7 @@ def get_args():
         "--pretraining",
         type=str,
         default=None,
-        choices=["Hyperkvasir", "ImageNet_class", "ImageNet_self", "random"],
+        choices=["Hyperkvasir", "ImageNet_class", "ImageNet1k_class", "ImageNet_self", "random"],
     )
     parser.add_argument("--ss-framework", type=str, choices=["mae"])
     parser.add_argument("--checkpoint", type=str, dest="ckpt", default=None)

@@ -4,7 +4,7 @@ model:
   arch: vit_b
   pretraining: Hyperkvasir
   # MAE ViT-B/16, HyperKvasir-unlabelled (artefact-cleaned, 99,417 images), seed 1 (docs/revision/mae_runs.md)
-  # SHA-256 11fc70339bc8eb6b0d640b9dbd44c0a261a95e13ba251e33d5cdcbe0b5b3ba9f
+  checkpoint_sha256: 11fc70339bc8eb6b0d640b9dbd44c0a261a95e13ba251e33d5cdcbe0b5b3ba9f
   checkpoint: checkpoints/pretrained/vit_b/mae_hyperkvasir_s1.pth
   frozen: false
   ss_framework: mae
