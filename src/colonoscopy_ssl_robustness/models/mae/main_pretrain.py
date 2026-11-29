@@ -34,7 +34,10 @@ ensure_torch_container_abcs()
 
 import timm
 
-assert timm.__version__ == "0.4.12"  # version check
+# timm 0.3.2 (MAE pretraining environment, used for SSL-colon) and 0.4.12 (fine-tuning
+# environment) build the same MAE: identical parameters, initial weights, weight-decay groups,
+# loss and gradients (checked on a fixed forward/backward pass).
+assert timm.__version__ in ("0.3.2", "0.4.12"), timm.__version__  # version check
 import timm.optim.optim_factory as optim_factory
 
 import util.misc as misc
@@ -151,6 +154,11 @@ def main(args):
     cudnn.deterministic = True
     # warn_only=True logs when ops fall back to non-deterministic versions
     utils.enable_deterministic_algorithms()
+    # TF32 set explicitly (as in fine-tuning, config/base.yaml): on for matmul and cuDNN, the torch 1.9
+    # default; torch >= 1.12 leaves matmul TF32 off unless set.
+    torch.backends.cuda.matmul.allow_tf32 = True
+    torch.backends.cudnn.allow_tf32 = True
+    print("TF32: matmul={}, cudnn={}".format(torch.backends.cuda.matmul.allow_tf32, torch.backends.cudnn.allow_tf32))
 
     # simple augmentation
     transform_train = transforms.Compose([
