@@ -2174,6 +2174,10 @@ def _build_run_metadata(
     tf32_state = getattr(args, "tf32_state", None)
     if isinstance(tf32_state, Mapping):
         run_block["tf32"] = dict(tf32_state)
+    lr_value = getattr(args, "lr", None)
+    if lr_value is not None:
+        run_block["lr"] = float(lr_value)
+        run_block["lr_source"] = str(getattr(args, "lr_source", "experiment config"))
     init_ckpt = getattr(args, "ckpt", None)
     if init_ckpt:
         run_block["init_checkpoint"] = str(init_ckpt)
@@ -4263,7 +4267,7 @@ def apply_experiment_config(
     if "optimizer" in experiment_cfg and experiment_cfg["optimizer"].lower() != "adamw":
         raise ValueError("Only AdamW optimizer is currently supported")
 
-    args.lr = experiment_cfg.get("lr", args.lr)
+    args.lr = float(experiment_cfg.get("lr", args.lr))  # YAML 1.1 reads "1e-4" as a string
     args.weight_decay = experiment_cfg.get("weight_decay", getattr(args, "weight_decay", 0.05))
     args.batch_size = experiment_cfg.get("batch_size", args.batch_size)
     args.epochs = experiment_cfg.get("epochs", args.epochs)
@@ -4417,6 +4421,20 @@ def apply_experiment_config(
         args.frozen = args.finetune_mode == "none"
     else:
         args.finetune_schedule_spec = []
+    # Per-model fine-tuning learning rate from the model config (``finetune_lr``). It
+    # applies to full fine-tuning only; staged schedules keep their own
+    # rates and an explicit ``--override lr=...`` keeps precedence.
+    override_keys = set((resolved_overrides or {}).keys()) if isinstance(resolved_overrides, dict) else set()
+    model_lr = selected_model.get("finetune_lr")
+    if schedule_spec:
+        args.lr_source = "finetune_schedule"
+    elif "lr" in override_keys:
+        args.lr_source = "override"
+    elif model_lr is not None:
+        args.lr = float(model_lr)
+        args.lr_source = f"model config ({selected_model.get('key')})"
+    else:
+        args.lr_source = "experiment config"
     args.curve_export_spec = _sanitize_curve_export_config(protocol_cfg.get("export_curves"))
     morphology_eval_cfg = protocol_cfg.get("morphology_eval")
     if morphology_eval_cfg is not None:
@@ -7542,28 +7560,36 @@ def train(rank, args):
         if best_epoch is not None:
             final_eval_epoch = int(best_epoch)
 
-        test_outputs_path = ckpt_stem.parent / f"{ckpt_stem.name}_test_outputs.csv"
-        final_test_metrics = test(
-            model_to_test,
-            rank,
-            test_dataloader,
-            final_eval_epoch,
-            perf_fn,
-            log_path,
-            metric_fns=aux_metric_fns,
-            loss_fn=loss_fn,
-            loss_mode=loss_mode,
-            split_name="Test",
-            return_outputs=True,
-            tau=final_tau,
-            tau_info=final_tau_info,
-            max_batches=args.limit_test_batches,
-            morphology_eval=morphology_eval,
-            eval_context=eval_context_lookup.get("Test"),
-            save_outputs_path=test_outputs_path,
-        )
-        _record_test_outputs_digest(args, test_outputs_path)
-        args.test_outputs = _file_reference(test_outputs_path, args)
+        skip_test_eval = bool(getattr(args, "skip_test_eval", False))
+        if skip_test_eval:
+            # Validation-only runs (e.g. learning-rate selection): the test split is never scored.
+            skip_line = "Test evaluation skipped (--skip-test-eval); no test metrics or outputs are produced."
+            print(skip_line)
+            _append_log_lines(log_path, [skip_line])
+            final_test_metrics = {}
+        else:
+            test_outputs_path = ckpt_stem.parent / f"{ckpt_stem.name}_test_outputs.csv"
+            final_test_metrics = test(
+                model_to_test,
+                rank,
+                test_dataloader,
+                final_eval_epoch,
+                perf_fn,
+                log_path,
+                metric_fns=aux_metric_fns,
+                loss_fn=loss_fn,
+                loss_mode=loss_mode,
+                split_name="Test",
+                return_outputs=True,
+                tau=final_tau,
+                tau_info=final_tau_info,
+                max_batches=args.limit_test_batches,
+                morphology_eval=morphology_eval,
+                eval_context=eval_context_lookup.get("Test"),
+                save_outputs_path=test_outputs_path,
+            )
+            _record_test_outputs_digest(args, test_outputs_path)
+            args.test_outputs = _file_reference(test_outputs_path, args)
 
         # Validation scores of the evaluated (best) weights, exported per frame.
         final_val_metrics: Optional[Dict[str, Any]] = None
@@ -8149,6 +8175,11 @@ def get_args():
             "Maximum number of validation batches per epoch for smoke tests. "
             "Values <= 0 disable this cap."
         ),
+    )
+    parser.add_argument(
+        "--skip-test-eval",
+        action="store_true",
+        help="Never evaluate the test split (validation-only runs such as the learning-rate sweep).",
     )
     parser.add_argument(
         "--limit-test-batches",
