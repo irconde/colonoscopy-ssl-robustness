@@ -90,3 +90,44 @@ frames with different weights:
 
 For the revision, test evaluation reloads the best-epoch checkpoint and aborts if it cannot, and
 checks that τ comes from the same epoch as the evaluated weights.
+
+## Where the reported AUPRC comes from
+
+Training logs a metric block per split. For the sun_baseline / sun_domain_ssl test passes, the
+logged `auprc` equals the average precision of the **hard predictions** (`pred` column of
+`*_test_outputs.csv`, i.e. 0/1 at τ), not of the scores (`prob` column). AUROC is logged from the
+scores. Recomputed with scikit-learn `average_precision_score` / `roc_auc_score` on the 990 test
+frames of each run (last-epoch weights, as reported):
+
+| Model | Seed | Logged `auprc` | AP from scores | AP from hard predictions | Logged AUROC | AUROC from scores |
+|---|---|---|---|---|---|---|
+| SUP-imnet | 13 | 0.7182 | 0.9157 | 0.7182 | 0.9131 | 0.9131 |
+| SUP-imnet | 29 | 0.7278 | 0.9217 | 0.7278 | 0.9224 | 0.9224 |
+| SUP-imnet | 47 | 0.7191 | 0.8815 | 0.7191 | 0.8891 | 0.8891 |
+| SSL-imnet | 13 | 0.8234 | 0.9385 | 0.8234 | 0.9367 | 0.9367 |
+| SSL-imnet | 29 | 0.6916 | 0.8974 | 0.6916 | 0.9020 | 0.9020 |
+| SSL-imnet | 47 | 0.7597 | 0.9787 | 0.7597 | 0.9761 | 0.9761 |
+| SSL-colon | 13 | 0.8703 | 0.9767 | 0.8703 | 0.9760 | 0.9760 |
+| SSL-colon | 29 | 0.8319 | 0.9657 | 0.8319 | 0.9634 | 0.9634 |
+| SSL-colon | 47 | 0.8485 | 0.9815 | 0.8485 | 0.9798 | 0.9798 |
+
+Use of these values by the report scripts (`sun_baseline_report.py`, `sun_domain_ssl_report.py`,
+unchanged in this respect since their creation in October 2025, c962943 / af9241f / 95a1f7b):
+
+- Point estimates per run and their means: taken from the logged `test_primary` block. The
+  frame-level metrics recomputed from `*_test_outputs.csv` (`compute_binary_metrics`, AP from
+  scores) only fill keys that are missing or non-finite (`_merge_metric_block`, `_ensure_loss`),
+  so the reported AUPRC is the hard-prediction AP.
+- Bootstrap intervals and paired differences: recomputed from `*_test_outputs.csv` with
+  `compute_binary_metrics`, i.e. AP from scores.
+
+Point estimates and intervals of AUPRC therefore refer to two different quantities in the
+sun_baseline and sun_domain_ssl tables. The hard-prediction AP (0.69-0.87) is much lower than the
+score-based AP (0.88-0.98) and is not the usual AUPRC.
+
+sun_robustness: the per-condition `auprc` in `test_perturbations.per_tag` is computed by
+training from the positive-class scores (`average_precision_score(labels, scores)`), and
+`sun_robustness_report.py` reads it from there, so its AUPRC is score-based.
+
+For the revision every AUPRC is computed from the scores, and point estimates and intervals use
+the same function.
