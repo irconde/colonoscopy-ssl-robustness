@@ -175,6 +175,7 @@ def _build_transforms(
     hmac_key: bytes,
     perturbation_splits: Sequence[str] | None,
     overrides: Optional[Mapping[str, ClassificationTransforms]] = None,
+    augmentation_policy: str = "full",
 ) -> Dict[str, ClassificationTransforms]:
     overrides = overrides or {}
     perturbation_set = {s.lower() for s in (perturbation_splits or [])}
@@ -191,6 +192,7 @@ def _build_transforms(
             enable_augmentations=(stage == "train"),
             enable_perturbations=enable_perturb,
             hmac_key=hmac_key,
+            augmentation_policy=augmentation_policy,
         )
     return transforms_map
 
@@ -205,6 +207,7 @@ def _load_datasets(
     perturbation_splits: Sequence[str] | None,
     transform_overrides: Optional[Mapping[str, ClassificationTransforms]],
     snapshot_dir: Optional[Path],
+    augmentation_policy: str = "full",
 ) -> Dict[str, PackDataset]:
     datasets: Dict[str, PackDataset] = {}
     grouped: Dict[str, list[str]] = defaultdict(list)
@@ -219,6 +222,7 @@ def _load_datasets(
         hmac_key=hmac_key,
         perturbation_splits=perturbation_splits,
         overrides=transform_overrides,
+        augmentation_policy=augmentation_policy,
     )
     snapshot_consumed = False
     csv_hash_cache: Dict[Path, str] = {}
@@ -288,6 +292,7 @@ def create_classification_dataloaders(
     hmac_key: bytes = DEFAULT_HMAC_KEY,
     transform_overrides: Optional[Mapping[str, ClassificationTransforms]] = None,
     snapshot_dir: Optional[Path] = None,
+    augmentation_policy: str = "full",
     train_drop_last: Optional[bool] = None,
 ) -> Tuple[Dict[str, DataLoader], Dict[str, PackDataset], Dict[str, Optional[DistributedSampler]]]:
     alias_to_split: Dict[str, str] = {}
@@ -311,6 +316,7 @@ def create_classification_dataloaders(
         perturbation_splits=perturbation_splits,
         transform_overrides=transform_overrides,
         snapshot_dir=snapshot_dir,
+        augmentation_policy=augmentation_policy,
     )
 
     loaders: Dict[str, DataLoader] = {}

@@ -3849,6 +3849,9 @@ def _resolve_lineage_qualifiers(
             )
             if qualifier:
                 qualifiers.append(qualifier)
+    policy = str(getattr(args, "augmentation_policy", "full") or "full").lower()
+    if policy != "full":
+        qualifiers.append(f"aug-{policy}")
     return qualifiers
 
 
@@ -4285,6 +4288,9 @@ def apply_experiment_config(
     if "optimizer" in experiment_cfg and experiment_cfg["optimizer"].lower() != "adamw":
         raise ValueError("Only AdamW optimizer is currently supported")
 
+    args.augmentation_policy = str(experiment_cfg.get("augmentation", "full") or "full").lower()
+    if args.augmentation_policy not in ("full", "geo", "none"):
+        raise ValueError(f"Unsupported augmentation policy '{args.augmentation_policy}'.")
     args.lr = float(experiment_cfg.get("lr", args.lr))  # YAML 1.1 reads "1e-4" as a string
     args.weight_decay = experiment_cfg.get("weight_decay", getattr(args, "weight_decay", 0.05))
     args.batch_size = experiment_cfg.get("batch_size", args.batch_size)
@@ -5643,6 +5649,7 @@ def build(args, rank, device: torch.device, distributed: bool):
         hmac_key=args.perturbation_key.encode("utf-8"),
         snapshot_dir=Path(args.output_dir) if rank == 0 else None,
         train_drop_last=force_train_drop_last,
+        augmentation_policy=getattr(args, "augmentation_policy", "full"),
     )
 
     dataset_summaries: Dict[str, Dict[str, Any]] = {}
@@ -8425,6 +8432,7 @@ def main():
         commit = None
     run_config["git_commit"] = commit
     args.git_commit = commit
+    run_config["augmentation"] = getattr(args, "augmentation_policy", "full")
     config_path = output_dir / "config.yaml"
     with open(config_path, "w") as f:
         yaml.safe_dump(run_config, f)

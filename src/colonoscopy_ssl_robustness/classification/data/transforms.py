@@ -221,6 +221,11 @@ class PerRowPerturbations:
         return img
 
 
+# Training augmentation policies: "full" (photometric + geometric, the submitted pipeline),
+# "geo" (flips and rotation only) and "none" (resize only).
+AUGMENTATION_POLICIES = ("full", "geo", "none")
+
+
 @dataclass
 class ClassificationTransforms:
     """Factory for standard train/val/test transforms with optional perturbations."""
@@ -232,12 +237,17 @@ class ClassificationTransforms:
     enable_augmentations: Optional[bool] = None
     enable_perturbations: bool = False
     hmac_key: bytes = DEFAULT_HMAC_KEY
+    augmentation_policy: str = "full"
 
     def __post_init__(self) -> None:
         stage = self.stage.lower()
         if stage not in {"train", "val", "test"}:
             raise ValueError(f"Unsupported stage '{self.stage}'.")
         self.stage = stage
+        policy = str(self.augmentation_policy or "full").lower()
+        if policy not in AUGMENTATION_POLICIES:
+            raise ValueError(f"Unsupported augmentation policy '{self.augmentation_policy}'.")
+        self.augmentation_policy = policy
         if self.enable_augmentations is None:
             self.enable_augmentations = self.stage == "train"
         self._pre_tensor = self._build_pre_tensor()
@@ -251,11 +261,16 @@ class ClassificationTransforms:
 
     def _build_pre_tensor(self) -> T.Compose:
         ops: list = [T.Resize((self.image_size, self.image_size))]
-        if self.enable_augmentations:
+        if self.enable_augmentations and self.augmentation_policy != "none":
+            if self.augmentation_policy == "full":
+                ops.extend(
+                    [
+                        T.ColorJitter(brightness=0.4, contrast=0.5, saturation=0.25, hue=0.01),
+                        T.GaussianBlur((25, 25), sigma=(0.001, 2.0)),
+                    ]
+                )
             ops.extend(
                 [
-                    T.ColorJitter(brightness=0.4, contrast=0.5, saturation=0.25, hue=0.01),
-                    T.GaussianBlur((25, 25), sigma=(0.001, 2.0)),
                     T.RandomHorizontalFlip(),
                     T.RandomVerticalFlip(),
                     T.RandomRotation(180),
@@ -273,6 +288,7 @@ class ClassificationTransforms:
 
 
 __all__ = [
+    "AUGMENTATION_POLICIES",
     "ClassificationTransforms",
     "IMAGENET_MEAN",
     "IMAGENET_STD",
