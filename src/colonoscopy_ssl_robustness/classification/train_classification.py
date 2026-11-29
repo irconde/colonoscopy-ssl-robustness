@@ -6781,7 +6781,6 @@ def train(rank, args):
             morphology_eval=morphology_eval,
             eval_context_lookup=eval_context_lookup,
             epoch_hint=max(int(start_epoch) - 1, 0),
-            val_dataloader=val_dataloader,
         )
     args.zero_shot_payload = zero_shot_payload if zero_shot_payload else None
 
