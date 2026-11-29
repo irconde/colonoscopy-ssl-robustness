@@ -1,0 +1,430 @@
+name: sun_cv5_r1_f1
+version: '0.0'
+generator:
+  repo: polyp-db-analysis
+  git_commit: 02366fd641ff1c0781c246dd830404feeebe768f
+  command: polypdb sun folds --root /home/irconde/workspace/data/sun --out /home/irconde/workspace/code/colonoscopy-ssl-robustness/data_packs/sun_cv5_r1
+    --partition-seed 29 --frame-seed 47 --frames-per-case 33 --k 5
+  partition_seed: 29
+  frame_seed: 47
+  git_dirty: false
+  environment:
+    python: 3.12.16
+    pandas: 2.3.3
+    numpy: 2.5.4
+policy:
+  unit_of_split: recording
+  recording_rule: timestamp and recording id of source_frame_id (one colonoscopy)
+  k: 5
+  val_fold: (test_fold + 1) % k
+  frames_per_case: 33
+  positive_assignment: recordings shuffled with random.Random(partition_seed); exact
+    equal folds
+  negative_video_assignment: linked to positive recording, else shuffled order to
+    fold with fewest negative frames
+  negative_chunk_cap_fraction: 0.6
+  chunk_ranking: hmac_sha256(case_id/chunk, partition_seed)
+frame_sampling:
+  selection: hmac_sha256(frame_path,salt)
+  path_is_relative_to: roots.sun
+  salt_id: seed-47
+  frames_per_case: 33
+roots:
+  sun: /home/irconde/workspace/data/sun
+assertions:
+  no_case_leakage_across_splits: true
+  split_targets_met:
+    train:
+      pos_cases: 60
+      neg_cases: 60
+      frames: 3960
+    val:
+      pos_cases: 20
+      neg_cases: 20
+      frames: 1320
+    test:
+      pos_cases: 20
+      neg_cases: 20
+      frames: 1320
+  all_cases_have_33_frames: true
+  no_recording_leakage: true
+  no_negative_source_video_leakage: true
+  cases_per_fold:
+    pos: 20
+    neg: 20
+  folds:
+    train:
+    - 0
+    - 3
+    - 4
+    val: 2
+    test: 1
+splits:
+  train:
+    pos_cases:
+    - SUN_0001
+    - SUN_0003
+    - SUN_0005
+    - SUN_0006
+    - SUN_0007
+    - SUN_0010
+    - SUN_0013
+    - SUN_0018
+    - SUN_0019
+    - SUN_0020
+    - SUN_0021
+    - SUN_0022
+    - SUN_0023
+    - SUN_0024
+    - SUN_0025
+    - SUN_0026
+    - SUN_0027
+    - SUN_0028
+    - SUN_0029
+    - SUN_0030
+    - SUN_0031
+    - SUN_0033
+    - SUN_0034
+    - SUN_0035
+    - SUN_0036
+    - SUN_0037
+    - SUN_0038
+    - SUN_0039
+    - SUN_0040
+    - SUN_0041
+    - SUN_0042
+    - SUN_0044
+    - SUN_0045
+    - SUN_0048
+    - SUN_0051
+    - SUN_0054
+    - SUN_0055
+    - SUN_0057
+    - SUN_0058
+    - SUN_0059
+    - SUN_0060
+    - SUN_0066
+    - SUN_0067
+    - SUN_0068
+    - SUN_0069
+    - SUN_0071
+    - SUN_0075
+    - SUN_0077
+    - SUN_0078
+    - SUN_0079
+    - SUN_0082
+    - SUN_0083
+    - SUN_0084
+    - SUN_0085
+    - SUN_0086
+    - SUN_0087
+    - SUN_0095
+    - SUN_0096
+    - SUN_0097
+    - SUN_0098
+    neg_cases:
+    - NEG_SUN_case10_v027
+    - NEG_SUN_case10_v038
+    - NEG_SUN_case10_v054
+    - NEG_SUN_case10_v062
+    - NEG_SUN_case10_v082
+    - NEG_SUN_case10_v143
+    - NEG_SUN_case10_v145
+    - NEG_SUN_case10_v164
+    - NEG_SUN_case13_v028
+    - NEG_SUN_case13_v060
+    - NEG_SUN_case13_v077
+    - NEG_SUN_case13_v101
+    - NEG_SUN_case13_v117
+    - NEG_SUN_case13_v144
+    - NEG_SUN_case13_v165
+    - NEG_SUN_case13_v173
+    - NEG_SUN_case1_v040
+    - NEG_SUN_case1_v045
+    - NEG_SUN_case1_v052
+    - NEG_SUN_case1_v075
+    - NEG_SUN_case1_v077
+    - NEG_SUN_case1_v114
+    - NEG_SUN_case1_v144
+    - NEG_SUN_case1_v148
+    - NEG_SUN_case1_v150
+    - NEG_SUN_case1_v164
+    - NEG_SUN_case1_v213
+    - NEG_SUN_case1_v231
+    - NEG_SUN_case2_v005
+    - NEG_SUN_case2_v034
+    - NEG_SUN_case2_v037
+    - NEG_SUN_case2_v094
+    - NEG_SUN_case2_v118
+    - NEG_SUN_case2_v133
+    - NEG_SUN_case2_v179
+    - NEG_SUN_case2_v198
+    - NEG_SUN_case2_v203
+    - NEG_SUN_case2_v214
+    - NEG_SUN_case2_v221
+    - NEG_SUN_case2_v284
+    - NEG_SUN_case3_v026
+    - NEG_SUN_case3_v070
+    - NEG_SUN_case3_v087
+    - NEG_SUN_case3_v092
+    - NEG_SUN_case3_v109
+    - NEG_SUN_case3_v157
+    - NEG_SUN_case3_v170
+    - NEG_SUN_case3_v180
+    - NEG_SUN_case5_v011
+    - NEG_SUN_case5_v046
+    - NEG_SUN_case5_v052
+    - NEG_SUN_case5_v053
+    - NEG_SUN_case5_v060
+    - NEG_SUN_case5_v091
+    - NEG_SUN_case5_v096
+    - NEG_SUN_case5_v100
+    - NEG_SUN_case5_v111
+    - NEG_SUN_case5_v120
+    - NEG_SUN_case5_v164
+    - NEG_SUN_case5_v181
+    neg_source_videos:
+    - NEG_SUN_case1
+    - NEG_SUN_case10
+    - NEG_SUN_case13
+    - NEG_SUN_case2
+    - NEG_SUN_case3
+    - NEG_SUN_case5
+    recordings:
+    - 20181001100941_0U62372100109341
+    - 20181004093748_0U62372100445348
+    - 20181004130627_0U62365100475026
+    - 20181004140507_0U62366100460906
+    - 20181010094822_0U62363101085921
+    - 20181015101337_0U62363101576536
+    - 20181017095127_0U62372101720327
+    - 20181017100226_0U62367101735926
+    - 20181018093806_0U62363101890605
+    - 20181022094701_0U62368102271800
+    - 20181024134247_0U62368102492146
+    - 20181025093921_0U62363102537521
+    - 20181025095048_0U62372102595347
+    - 20181026100314_0U62363102665613
+    - 20181029094800_0U62368102981259
+    - 20181030122608_0U62363103057807
+    - 20181030135203_0U62365103062502
+    - 20181105095958_0U62368110576557
+    - 20181109094641_0U62372110931241
+    - 20181109101724_0U62368110954624
+    - 20181113100307_0U62372111373406
+    - 20181119111911_0U62363111914011
+    - 20181126140908_0U62368112685907
+    - 20181129152014_0U62366112981213
+    - 20181203093846_0U62367120345345
+    - 20181205095418_0U62367120576517
+    - 20181207092523_0U62372120765622
+    - 20181211095338_0U62372121159337
+    - 20181213110534_0U62372121321834
+    - 20181213131150_0U62365121395349
+    - 20181214095357_0U62368121473456
+    - 20181217131216_0U62368121700016
+    - 20181228140523_0U62365122821823
+    - 20190107094528_0U62367010726528
+    - 20190110094509_0U62363011095308
+    - 20190110094922_0U62372011079621
+    - 20190111094523_0U62372011160922
+    - 20190115123306_0U62368011540606
+    - 20190116093042_0U62372011685941
+    - 20190116094421_0U62363011675020
+    - 20190123101017_0U62372012395316
+    - 20190126102153_0U62372012695352
+    - 20190128094801_0U62372012857800
+    - 20190130094921_0U62367013093720
+  val:
+    pos_cases:
+    - SUN_0008
+    - SUN_0014
+    - SUN_0032
+    - SUN_0043
+    - SUN_0049
+    - SUN_0050
+    - SUN_0056
+    - SUN_0064
+    - SUN_0065
+    - SUN_0070
+    - SUN_0072
+    - SUN_0076
+    - SUN_0080
+    - SUN_0081
+    - SUN_0089
+    - SUN_0090
+    - SUN_0091
+    - SUN_0092
+    - SUN_0093
+    - SUN_0100
+    neg_cases:
+    - NEG_SUN_case12_v036
+    - NEG_SUN_case12_v056
+    - NEG_SUN_case12_v063
+    - NEG_SUN_case12_v107
+    - NEG_SUN_case12_v112
+    - NEG_SUN_case12_v113
+    - NEG_SUN_case12_v131
+    - NEG_SUN_case12_v133
+    - NEG_SUN_case12_v154
+    - NEG_SUN_case12_v156
+    - NEG_SUN_case12_v165
+    - NEG_SUN_case12_v177
+    - NEG_SUN_case4_v026
+    - NEG_SUN_case4_v040
+    - NEG_SUN_case4_v105
+    - NEG_SUN_case4_v153
+    - NEG_SUN_case4_v154
+    - NEG_SUN_case4_v325
+    - NEG_SUN_case4_v327
+    - NEG_SUN_case4_v329
+    neg_source_videos:
+    - NEG_SUN_case12
+    - NEG_SUN_case4
+    recordings:
+    - 20181019101517_0U62367101935917
+    - 20181019122218_0U62368101948418
+    - 20181031103335_0U62368103151535
+    - 20181106093315_0U62372110682814
+    - 20181114092617_0U62372111495316
+    - 20181117100025_0U62363111779624
+    - 20181201091914_0U62363120125014
+    - 20181206100003_0U62363120620303
+    - 20181213092448_0U62363121315648
+    - 20181218101803_0U62372121864002
+    - 20181220100816_0U62368122007816
+    - 20190107093607_0U62372010701507
+    - 20190109095638_0U62372010945338
+    - 20190112093830_0U62372011292129
+    - 20190117105747_0U62368011712547
+    - 20190121095240_0U62368012118740
+  test:
+    pos_cases:
+    - SUN_0002
+    - SUN_0004
+    - SUN_0009
+    - SUN_0011
+    - SUN_0012
+    - SUN_0015
+    - SUN_0016
+    - SUN_0017
+    - SUN_0046
+    - SUN_0047
+    - SUN_0052
+    - SUN_0053
+    - SUN_0061
+    - SUN_0062
+    - SUN_0063
+    - SUN_0073
+    - SUN_0074
+    - SUN_0088
+    - SUN_0094
+    - SUN_0099
+    neg_cases:
+    - NEG_SUN_case6_v053
+    - NEG_SUN_case6_v111
+    - NEG_SUN_case6_v140
+    - NEG_SUN_case6_v164
+    - NEG_SUN_case6_v215
+    - NEG_SUN_case6_v270
+    - NEG_SUN_case6_v283
+    - NEG_SUN_case6_v288
+    - NEG_SUN_case6_v290
+    - NEG_SUN_case6_v311
+    - NEG_SUN_case6_v373
+    - NEG_SUN_case6_v436
+    - NEG_SUN_case8_v000
+    - NEG_SUN_case8_v004
+    - NEG_SUN_case8_v008
+    - NEG_SUN_case8_v013
+    - NEG_SUN_case8_v027
+    - NEG_SUN_case8_v029
+    - NEG_SUN_case8_v042
+    - NEG_SUN_case8_v044
+    neg_source_videos:
+    - NEG_SUN_case6
+    - NEG_SUN_case8
+    recordings:
+    - 20181001093706_0U62368100179605
+    - 20181001094710_0U62363100131210
+    - 20181001140915_0U62366100164014
+    - 20181003094031_0U62363100354631
+    - 20181015093223_0U62372101593722
+    - 20181020093033_0U62363102007833
+    - 20181110093525_0U62372111056224
+    - 20181112100700_0U62368111270359
+    - 20181120115731_0U62368112064030
+    - 20181126095408_0U62367112660907
+    - 20181211093229_0U62367121175028
+    - 20181212144657_0U62366121262556
+    - 20181219100124_0U62372121976523
+    - 20181226125224_0U62363122631224
+    - 20181227102913_0U62363122725013
+    - 20190117095926_0U62372011750026
+    - 20190121100011_0U62372012151511
+    - 20190131094104_0U62367013193703
+    - 20190131094430_0U62372013151529
+generated_at: '2026-11-29T09:17:58.388393+00:00'
+hashes:
+  train: 5b09587ad6499c6541c71d84d8e6b842ccd027d713292ef2c2bddb0e1bd90a93
+  val: 0672f6f577d8b5847a8a4015f61e52a66350158d37cb01d6644571deb84286e6
+  test: 923d03c89302aa937092ef2033af7d8ecc1c36e7690ec84562ef5d91d4ce00f5
+counts:
+  train:
+    frames: 3960
+    pos: 1980
+    neg: 1980
+    pos_cases: 60
+    neg_cases: 60
+  val:
+    frames: 1320
+    pos: 660
+    neg: 660
+    pos_cases: 20
+    neg_cases: 20
+  test:
+    frames: 1320
+    pos: 660
+    neg: 660
+    pos_cases: 20
+    neg_cases: 20
+summary_by_split:
+- split: train
+  pos_cases: 60
+  neg_cases: 60
+  frames: 3960
+  pos_frames: 1980
+  neg_frames: 1980
+  label_counts:
+    pos: 1980
+    neg: 1980
+  flat_cases: 25
+  polypoid_cases: 35
+- split: val
+  pos_cases: 20
+  neg_cases: 20
+  frames: 1320
+  pos_frames: 660
+  neg_frames: 660
+  label_counts:
+    pos: 660
+    neg: 660
+  flat_cases: 6
+  polypoid_cases: 14
+- split: test
+  pos_cases: 20
+  neg_cases: 20
+  frames: 1320
+  pos_frames: 660
+  neg_frames: 660
+  label_counts:
+    pos: 660
+    neg: 660
+  flat_cases: 3
+  polypoid_cases: 17
+case_lengths:
+  33: 200
+inputs:
+  sun:
+    frames_parquet_sha256: c290806870b84979cfb5fbcdb21757f4a7aab6b06a9742c0f566af673c5158e4
+    cases_parquet_sha256: 6b54655e8fef9aecf1618ff159d146e618c4033d2f0c1823dc5958fb6c915565

@@ -27,3 +27,6 @@ __pycache__/
 
 # Build metadata
 *.egg-info/
+
+# Cross-validation perturbation rows are regenerated with scripts/build_cv_packs.sh (manifests are versioned)
+/data_packs/sun_cv5_*_perturb/*.csv

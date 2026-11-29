@@ -1,0 +1,190 @@
+name: sun_cv5_r1_f3_perturb
+version: '0.0'
+generator:
+  repo: polyp-db-analysis
+  git_commit: 02366fd641ff1c0781c246dd830404feeebe768f
+  command: polypdb sun perturb --pack /home/irconde/workspace/code/colonoscopy-ssl-robustness/data_packs/sun_cv5_r1_f3
+    --out /home/irconde/workspace/code/colonoscopy-ssl-robustness/data_packs/sun_cv5_r1_f3_perturb
+    --rng-master-seed 47 --occlusion-avoid
+  git_dirty: false
+  environment:
+    python: 3.12.16
+    pandas: 2.3.3
+    numpy: 2.5.4
+evaluation_runtime:
+  generate_perturbations_on_the_fly: true
+  rng_master_seed: 47
+  per_row_seed_rule: HMAC_SHA256(master_seed, f'{orig_frame_id}:{perturbation_id}')
+    -> uint32
+  occlusion_bbox_rule: rectangle precomputed in occlusion_box on the resized frame;
+    aspect ~ U(0.5, 2.0), uniform position, random.Random(rng_seed)
+  occlusion_frame_size: 224
+  occlusion_avoid_rule: redraw from the same RNG until no overlap with any polyp box,
+    at most 1000 draws
+policy:
+  unit_of_split: frame
+roots:
+  sun: /home/irconde/workspace/data/sun
+parent_pack:
+  name: sun_cv5_r1_f3
+  path: /home/irconde/workspace/code/colonoscopy-ssl-robustness/data_packs/sun_cv5_r1_f3
+  test_hash: 58520e8c7b98662e1f26b87413493afe85d43f0231fbb27c887fef834a2165ac
+perturbations:
+- id: clean
+  kind: clean
+- id: blur_sigma_0p5
+  kind: gaussian_blur
+  params:
+    sigma: 0.5
+- id: blur_sigma_1p0
+  kind: gaussian_blur
+  params:
+    sigma: 1.0
+- id: blur_sigma_1p5
+  kind: gaussian_blur
+  params:
+    sigma: 1.5
+- id: blur_sigma_2p0
+  kind: gaussian_blur
+  params:
+    sigma: 2.0
+- id: jpeg_q_95
+  kind: jpeg
+  params:
+    quality: 95
+- id: jpeg_q_75
+  kind: jpeg
+  params:
+    quality: 75
+- id: jpeg_q_50
+  kind: jpeg
+  params:
+    quality: 50
+- id: jpeg_q_30
+  kind: jpeg
+  params:
+    quality: 30
+- id: bc_b0p8_c0p8
+  kind: brightness_contrast
+  params:
+    brightness: 0.8
+    contrast: 0.8
+- id: bc_b0p8_c0p6
+  kind: brightness_contrast
+  params:
+    brightness: 0.8
+    contrast: 0.6
+- id: bc_b0p6_c0p8
+  kind: brightness_contrast
+  params:
+    brightness: 0.6
+    contrast: 0.8
+- id: bc_b0p6_c0p6
+  kind: brightness_contrast
+  params:
+    brightness: 0.6
+    contrast: 0.6
+- id: occ_a0p05
+  kind: occlusion_block
+  params:
+    area_frac: 0.05
+    mode: rectangle_aspect_u0.5_2.0
+- id: occ_a0p10
+  kind: occlusion_block
+  params:
+    area_frac: 0.1
+    mode: rectangle_aspect_u0.5_2.0
+- id: occ_a0p20
+  kind: occlusion_block
+  params:
+    area_frac: 0.2
+    mode: rectangle_aspect_u0.5_2.0
+- id: occ_avoid_a0p05
+  kind: occlusion_block_avoid
+  params:
+    area_frac: 0.05
+    mode: rectangle_aspect_u0.5_2.0
+- id: occ_avoid_a0p10
+  kind: occlusion_block_avoid
+  params:
+    area_frac: 0.1
+    mode: rectangle_aspect_u0.5_2.0
+- id: occ_avoid_a0p20
+  kind: occlusion_block_avoid
+  params:
+    area_frac: 0.2
+    mode: rectangle_aspect_u0.5_2.0
+assertions:
+  per_condition_row_count:
+    clean: 1320
+    blur_sigma_0p5: 1320
+    blur_sigma_1p0: 1320
+    blur_sigma_1p5: 1320
+    blur_sigma_2p0: 1320
+    jpeg_q_95: 1320
+    jpeg_q_75: 1320
+    jpeg_q_50: 1320
+    jpeg_q_30: 1320
+    bc_b0p8_c0p8: 1320
+    bc_b0p8_c0p6: 1320
+    bc_b0p6_c0p8: 1320
+    bc_b0p6_c0p6: 1320
+    occ_a0p05: 1320
+    occ_a0p10: 1320
+    occ_a0p20: 1320
+    occ_avoid_a0p05: 1320
+    occ_avoid_a0p10: 1318
+    occ_avoid_a0p20: 1313
+  test_frames: 1320
+  occlusion_avoid_skipped:
+  - frame_id: SUN_0027/images/SUN_0027.000170.jpg
+    perturbation_id: occ_avoid_a0p20
+  - frame_id: SUN_0027/images/SUN_0027.000172.jpg
+    perturbation_id: occ_avoid_a0p20
+  - frame_id: SUN_0027/images/SUN_0027.000162.jpg
+    perturbation_id: occ_avoid_a0p20
+  - frame_id: SUN_0027/images/SUN_0027.000166.jpg
+    perturbation_id: occ_avoid_a0p10
+  - frame_id: SUN_0027/images/SUN_0027.000166.jpg
+    perturbation_id: occ_avoid_a0p20
+  - frame_id: SUN_0027/images/SUN_0027.000165.jpg
+    perturbation_id: occ_avoid_a0p20
+  - frame_id: SUN_0029/images/SUN_0029.000263.jpg
+    perturbation_id: occ_avoid_a0p20
+  - frame_id: SUN_0029/images/SUN_0029.000014.jpg
+    perturbation_id: occ_avoid_a0p10
+  - frame_id: SUN_0029/images/SUN_0029.000014.jpg
+    perturbation_id: occ_avoid_a0p20
+  unique_key:
+  - orig_frame_id
+  - perturbation_id
+generated_at: '2026-11-29T09:18:08.890674+00:00'
+hashes:
+  test: 72bf122876fd11e98669ba28744bda3215f7532c9b50c7a11295d86069ed0f95
+counts:
+  test:
+    frames: 25071
+    pos: 12531
+    neg: 12540
+    pos_cases: 20
+    neg_cases: 20
+summary_by_split:
+- split: test
+  pos_cases: 20
+  neg_cases: 20
+  frames: 25071
+  pos_frames: 12531
+  neg_frames: 12540
+  label_counts:
+    pos: 12531
+    neg: 12540
+  flat_cases: 9
+  polypoid_cases: 11
+case_lengths:
+  627: 38
+  621: 1
+  624: 1
+inputs:
+  sun:
+    frames_parquet_sha256: c290806870b84979cfb5fbcdb21757f4a7aab6b06a9742c0f566af673c5158e4
+    cases_parquet_sha256: 6b54655e8fef9aecf1618ff159d146e618c4033d2f0c1823dc5958fb6c915565

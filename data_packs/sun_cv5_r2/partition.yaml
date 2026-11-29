@@ -1,0 +1,253 @@
+partition: sun_cv5_r2
+partition_seed: 13
+frame_seed: 47
+k: 5
+folds:
+  0:
+    pos_cases:
+    - SUN_0002
+    - SUN_0010
+    - SUN_0013
+    - SUN_0016
+    - SUN_0017
+    - SUN_0018
+    - SUN_0022
+    - SUN_0023
+    - SUN_0024
+    - SUN_0025
+    - SUN_0026
+    - SUN_0031
+    - SUN_0033
+    - SUN_0034
+    - SUN_0047
+    - SUN_0053
+    - SUN_0071
+    - SUN_0084
+    - SUN_0085
+    - SUN_0094
+    neg_videos:
+    - NEG_SUN_case4
+    - NEG_SUN_case5
+    neg_cases:
+    - NEG_SUN_case4_v080
+    - NEG_SUN_case4_v201
+    - NEG_SUN_case4_v220
+    - NEG_SUN_case4_v236
+    - NEG_SUN_case4_v285
+    - NEG_SUN_case4_v315
+    - NEG_SUN_case4_v366
+    - NEG_SUN_case4_v372
+    - NEG_SUN_case5_v002
+    - NEG_SUN_case5_v069
+    - NEG_SUN_case5_v083
+    - NEG_SUN_case5_v090
+    - NEG_SUN_case5_v117
+    - NEG_SUN_case5_v124
+    - NEG_SUN_case5_v134
+    - NEG_SUN_case5_v137
+    - NEG_SUN_case5_v176
+    - NEG_SUN_case5_v194
+    - NEG_SUN_case5_v195
+    - NEG_SUN_case5_v201
+    neg_frames_available: 20050
+  1:
+    pos_cases:
+    - SUN_0004
+    - SUN_0014
+    - SUN_0021
+    - SUN_0032
+    - SUN_0038
+    - SUN_0043
+    - SUN_0046
+    - SUN_0056
+    - SUN_0058
+    - SUN_0066
+    - SUN_0067
+    - SUN_0070
+    - SUN_0074
+    - SUN_0077
+    - SUN_0078
+    - SUN_0086
+    - SUN_0087
+    - SUN_0097
+    - SUN_0098
+    - SUN_0099
+    neg_videos:
+    - NEG_SUN_case6
+    - NEG_SUN_case9
+    neg_cases:
+    - NEG_SUN_case6_v056
+    - NEG_SUN_case6_v063
+    - NEG_SUN_case6_v112
+    - NEG_SUN_case6_v115
+    - NEG_SUN_case6_v151
+    - NEG_SUN_case6_v166
+    - NEG_SUN_case6_v232
+    - NEG_SUN_case6_v404
+    - NEG_SUN_case9_v005
+    - NEG_SUN_case9_v019
+    - NEG_SUN_case9_v031
+    - NEG_SUN_case9_v088
+    - NEG_SUN_case9_v107
+    - NEG_SUN_case9_v128
+    - NEG_SUN_case9_v151
+    - NEG_SUN_case9_v166
+    - NEG_SUN_case9_v170
+    - NEG_SUN_case9_v172
+    - NEG_SUN_case9_v211
+    - NEG_SUN_case9_v217
+    neg_frames_available: 23844
+  2:
+    pos_cases:
+    - SUN_0012
+    - SUN_0027
+    - SUN_0028
+    - SUN_0029
+    - SUN_0030
+    - SUN_0048
+    - SUN_0049
+    - SUN_0055
+    - SUN_0061
+    - SUN_0062
+    - SUN_0068
+    - SUN_0069
+    - SUN_0073
+    - SUN_0076
+    - SUN_0079
+    - SUN_0080
+    - SUN_0081
+    - SUN_0088
+    - SUN_0089
+    - SUN_0090
+    neg_videos:
+    - NEG_SUN_case10
+    - NEG_SUN_case2
+    - NEG_SUN_case8
+    neg_cases:
+    - NEG_SUN_case10_v004
+    - NEG_SUN_case10_v026
+    - NEG_SUN_case10_v043
+    - NEG_SUN_case10_v084
+    - NEG_SUN_case10_v092
+    - NEG_SUN_case10_v095
+    - NEG_SUN_case10_v134
+    - NEG_SUN_case10_v149
+    - NEG_SUN_case10_v167
+    - NEG_SUN_case10_v174
+    - NEG_SUN_case10_v180
+    - NEG_SUN_case10_v189
+    - NEG_SUN_case8_v001
+    - NEG_SUN_case8_v013
+    - NEG_SUN_case8_v030
+    - NEG_SUN_case8_v037
+    - NEG_SUN_case8_v041
+    - NEG_SUN_case8_v043
+    - NEG_SUN_case8_v057
+    - NEG_SUN_case8_v058
+    neg_frames_available: 18341
+  3:
+    pos_cases:
+    - SUN_0001
+    - SUN_0003
+    - SUN_0008
+    - SUN_0009
+    - SUN_0011
+    - SUN_0019
+    - SUN_0035
+    - SUN_0036
+    - SUN_0037
+    - SUN_0039
+    - SUN_0040
+    - SUN_0044
+    - SUN_0045
+    - SUN_0052
+    - SUN_0059
+    - SUN_0060
+    - SUN_0063
+    - SUN_0082
+    - SUN_0083
+    - SUN_0095
+    neg_videos:
+    - NEG_SUN_case1
+    - NEG_SUN_case3
+    neg_cases:
+    - NEG_SUN_case1_v038
+    - NEG_SUN_case1_v067
+    - NEG_SUN_case1_v091
+    - NEG_SUN_case1_v095
+    - NEG_SUN_case1_v097
+    - NEG_SUN_case1_v114
+    - NEG_SUN_case1_v138
+    - NEG_SUN_case1_v140
+    - NEG_SUN_case1_v150
+    - NEG_SUN_case1_v174
+    - NEG_SUN_case1_v175
+    - NEG_SUN_case1_v203
+    - NEG_SUN_case3_v010
+    - NEG_SUN_case3_v030
+    - NEG_SUN_case3_v072
+    - NEG_SUN_case3_v095
+    - NEG_SUN_case3_v117
+    - NEG_SUN_case3_v125
+    - NEG_SUN_case3_v148
+    - NEG_SUN_case3_v167
+    neg_frames_available: 15301
+  4:
+    pos_cases:
+    - SUN_0005
+    - SUN_0006
+    - SUN_0007
+    - SUN_0015
+    - SUN_0020
+    - SUN_0041
+    - SUN_0042
+    - SUN_0050
+    - SUN_0051
+    - SUN_0054
+    - SUN_0057
+    - SUN_0064
+    - SUN_0065
+    - SUN_0072
+    - SUN_0075
+    - SUN_0091
+    - SUN_0092
+    - SUN_0093
+    - SUN_0096
+    - SUN_0100
+    neg_videos:
+    - NEG_SUN_case11
+    - NEG_SUN_case12
+    - NEG_SUN_case13
+    - NEG_SUN_case7
+    neg_cases:
+    - NEG_SUN_case11_v004
+    - NEG_SUN_case11_v024
+    - NEG_SUN_case11_v029
+    - NEG_SUN_case11_v037
+    - NEG_SUN_case11_v045
+    - NEG_SUN_case11_v049
+    - NEG_SUN_case11_v052
+    - NEG_SUN_case11_v066
+    - NEG_SUN_case11_v082
+    - NEG_SUN_case11_v098
+    - NEG_SUN_case11_v118
+    - NEG_SUN_case11_v125
+    - NEG_SUN_case7_v000
+    - NEG_SUN_case7_v010
+    - NEG_SUN_case7_v063
+    - NEG_SUN_case7_v072
+    - NEG_SUN_case7_v098
+    - NEG_SUN_case7_v106
+    - NEG_SUN_case7_v110
+    - NEG_SUN_case7_v128
+    neg_frames_available: 21224
+linked_negative_videos:
+- NEG_SUN_case1
+- NEG_SUN_case10
+- NEG_SUN_case3
+packs:
+  sun_cv5_r2_f0: /home/irconde/workspace/code/colonoscopy-ssl-robustness/data_packs/sun_cv5_r2_f0
+  sun_cv5_r2_f1: /home/irconde/workspace/code/colonoscopy-ssl-robustness/data_packs/sun_cv5_r2_f1
+  sun_cv5_r2_f2: /home/irconde/workspace/code/colonoscopy-ssl-robustness/data_packs/sun_cv5_r2_f2
+  sun_cv5_r2_f3: /home/irconde/workspace/code/colonoscopy-ssl-robustness/data_packs/sun_cv5_r2_f3
+  sun_cv5_r2_f4: /home/irconde/workspace/code/colonoscopy-ssl-robustness/data_packs/sun_cv5_r2_f4
