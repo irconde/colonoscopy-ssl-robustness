@@ -7,8 +7,9 @@
 #      trained with --skip-test-eval; the others reuse a selected rate (LR_SOURCE below).
 # full: every model reuses the rate selected in geo for the same repetition, fold and model.
 # Every kept run (the selected one) is evaluated on the robustness pack of its fold from its best
-# checkpoint (validation loss, frozen validation threshold); the checkpoint with the best
-# validation AUROC is evaluated the same way as a sensitivity analysis (tag valauroc).
+# checkpoint (validation loss, frozen validation threshold); its clean condition is the test
+# evaluation of the run. The checkpoint with the best validation AUROC is evaluated the same way,
+# with thresholds computed on validation at its own epoch, as a sensitivity analysis (valauroc).
 #
 # Resumable: a cell is skipped when its DONE marker exists. Several workers can share the grid:
 #   WORKER=0 NWORKERS=2 GPU=0 scripts/run_cv_grid.sh & WORKER=1 NWORKERS=2 GPU=1 scripts/run_cv_grid.sh
@@ -42,6 +43,11 @@ robust() { # out_dir rep fold model seed parent_ckpt
   local out=$1 r=$2 k=$3 model=$4 seed=$5 parent=$6
   "$PYTHON" "${TRAIN[@]}" --exp-config "exp/cv_robustness_r${r}_f${k}.yaml" --model-key "$model" --seed "$seed" \
     --parent-checkpoint "$parent" --output-dir "$out" $EXTRA_ARGS > "$out.log" 2>&1
+}
+
+copy_finetune() { # run_dir dest: validation-only runs have no test outputs; keep metrics and val outputs
+  mkdir -p "$2"
+  find "$1" -maxdepth 3 \( -name "*.metrics.json" -o -name "*_val_outputs.csv" -o -name "config.yaml" \) -exec cp {} "$2"/ \;
 }
 
 report() { # run_dir exp subdir
@@ -86,10 +92,11 @@ for regime in $REGIMES; do
         ckpt=$(best_ckpt "$run" "$seed")
         sec=$(find "$run" -name "*_valauroc.pth" | head -1)
         robust "$base/robustness" "$r" "$k" "$model" "$seed" "$ckpt"
-        report "$run" "$exp" "$regime/finetune"
+        copy_finetune "$run" "$REPORT_ROOT/$regime/finetune/r$r/f$k/$model"
         report "$base/robustness" "exp/cv_robustness_r${r}_f${k}.yaml" "$regime/robustness"
         if [ -n "$sec" ]; then
-          robust "$base/robustness_valauroc" "$r" "$k" "$model" "$seed" "$sec" || echo "secondary robustness failed: $base" >> "$OUT/failures.txt"
+          robust "$base/robustness_valauroc" "$r" "$k" "$model" "$seed" "$sec"
+          report "$base/robustness_valauroc" "exp/cv_robustness_r${r}_f${k}.yaml" "$regime/robustness_valauroc"
         fi
         touch "$base/DONE"
       done

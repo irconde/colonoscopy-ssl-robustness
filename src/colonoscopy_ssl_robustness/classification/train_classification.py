@@ -7433,6 +7433,46 @@ def train(rank, args):
                     },
                     ckpt_stem.parent / f"{ckpt_stem.name}_valauroc.pth",
                 )
+                # Thresholds of this checkpoint, computed on the validation split at this epoch, so
+                # that evaluation-only runs can freeze them (policy sun_val_frozen).
+                secondary_records: Dict[str, Any] = {}
+                try:
+                    sec_scores = (
+                        _extract_positive_probabilities(val_probabilities).detach().cpu().numpy().astype(float)
+                    )
+                    sec_labels = val_targets.detach().cpu().numpy().astype(int)
+                    sec_split = f"{args.dataset or 'dataset'}/{args.val_split or 'val'}"
+                    for slot, policy_name in (
+                        ("primary", args.threshold_policy),
+                        ("sensitivity", getattr(args, "sensitivity_threshold_policy", None)),
+                    ):
+                        if not policy_name or str(policy_name).lower() in {"none", "sun_val_frozen"}:
+                            continue
+                        result = thresholds.compute_policy_threshold(
+                            sec_scores, sec_labels, policy=policy_name, split_name=sec_split, epoch=int(epoch)
+                        )
+                        record = dict(_convert_json_compatible(result.record))
+                        record.setdefault("policy", str(policy_name))
+                        record.setdefault("split", sec_split)
+                        record["epoch"] = int(epoch)
+                        secondary_records[slot] = record
+                except Exception as exc:  # pragma: no cover - recorded in the log
+                    _append_log_lines(log_path, [f"Secondary checkpoint thresholds not computed: {exc}"])
+                secondary_payload = {
+                    "seed": _get_active_seed(args),
+                    "epoch": int(epoch),
+                    "monitor_metric": "val_auroc",
+                    "monitor_value": float(val_perf),
+                    "selection": "val_auroc",
+                    "thresholds": _build_thresholds_block(
+                        None,
+                        policy=getattr(args, "threshold_policy", None),
+                        primary=secondary_records.get("primary"),
+                        sensitivity=secondary_records.get("sensitivity"),
+                    ),
+                }
+                with open(ckpt_stem.parent / f"{ckpt_stem.name}_valauroc.metrics.json", "w") as handle:
+                    json.dump(_convert_json_compatible(secondary_payload), handle, indent=2)
                 secondary_line = f"Secondary checkpoint (best val AUROC): epoch {epoch}, AUROC {float(val_perf):.4f}"
                 print(secondary_line)
                 _append_log_lines(log_path, [secondary_line])

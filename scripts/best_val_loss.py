@@ -14,7 +14,7 @@ from pathlib import Path
 def main(argv):
     best = None
     for run_dir in argv:
-        files = [p for p in Path(run_dir).rglob("*.metrics.json") if not p.name.endswith("_last.metrics.json")]
+        files = [p for p in Path(run_dir).rglob("*.metrics.json") if not p.name.endswith(("_last.metrics.json", "_valauroc.metrics.json"))]
         if len(files) != 1:
             raise SystemExit(f"{run_dir}: expected one best-epoch metrics file, found {len(files)}")
         payload = json.loads(files[0].read_text())
