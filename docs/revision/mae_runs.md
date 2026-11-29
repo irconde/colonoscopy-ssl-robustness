@@ -18,7 +18,7 @@ All four runs use the same arguments; only the corpus and the seed change. Comma
 | precision | AMP; TF32 on for matmul and cuDNN |
 | data loading | ImageFolder, `--no_train_dir`, 8 workers, pin_mem, drop_last (776 iterations per epoch) |
 | checkpoints | every 10 epochs and every 15 min, last 5 kept plus every 50 epochs |
-| environment | torch 2.4.1+cu121, timm 0.3.2 (`ssl4polyp-pretrain`), NVIDIA RTX 6000 Ada |
+| environment | torch 2.4.1+cu121, timm 0.3.2 (MAE pretraining environment), NVIDIA RTX 6000 Ada |
 | code | pretraining code of this repository, equivalent to commit ff10f8a |
 
 ## Encoders

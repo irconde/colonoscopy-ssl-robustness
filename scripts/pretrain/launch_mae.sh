@@ -11,7 +11,7 @@
 #   GPU          CUDA device index (default 0)
 #   EPOCHS       total epochs of the schedule (default 400; shorter values change the schedule and
 #                are only meant for checks)
-# Environment: ssl4polyp-pretrain (torch 2.4.1, timm 0.3.2), package installed with `pip install -e .`.
+# Environment: MAE pretraining environment (torch 2.4.1, timm 0.3.2), package installed with `pip install -e .`.
 # Pass RESUME=<checkpoint> to resume an interrupted run.
 set -euo pipefail
 if [ "$#" -lt 3 ]; then
