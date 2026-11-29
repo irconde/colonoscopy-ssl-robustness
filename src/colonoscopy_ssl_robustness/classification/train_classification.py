@@ -2201,6 +2201,12 @@ def _build_run_metadata(
     partition_value = getattr(args, "partition", None)
     if partition_value is not None:
         run_block["partition"] = int(partition_value)
+    if getattr(args, "secondary_selection", None):
+        run_block["secondary_selection"] = {
+            "criterion": str(args.secondary_selection),
+            "best_epoch": getattr(args, "secondary_best_epoch", None),
+            "val_auroc": getattr(args, "secondary_best_auroc", None),
+        }
     lr_value = getattr(args, "lr", None)
     if lr_value is not None:
         run_block["lr"] = float(lr_value)
@@ -6830,6 +6836,8 @@ def train(rank, args):
         )
     args.zero_shot_payload = zero_shot_payload if zero_shot_payload else None
 
+    secondary_best_auroc: Optional[float] = None
+    secondary_best_epoch: Optional[int] = None
     for epoch in range(start_epoch, args.epochs + 1):
         if schedule_runtime is not None:
             stage = schedule_runtime.apply_if_needed(
@@ -7404,6 +7412,30 @@ def train(rank, args):
             if best_monitor_value is not None and math.isnan(best_monitor_value):
                 best_monitor_value = None
                 best_epoch = None
+            if (
+                getattr(args, "secondary_selection", None) == "val_auroc"
+                and rank == 0
+                and val_perf is not None
+                and math.isfinite(float(val_perf))
+                and (secondary_best_auroc is None or float(val_perf) > secondary_best_auroc)
+            ):
+                # Sensitivity analysis: second checkpoint, best by validation AUROC.
+                secondary_best_auroc = float(val_perf)
+                secondary_best_epoch = int(epoch)
+                args.secondary_best_epoch = secondary_best_epoch
+                args.secondary_best_auroc = secondary_best_auroc
+                torch.save(
+                    {
+                        "epoch": int(epoch),
+                        "model_state_dict": _unwrap_model(model).state_dict(),
+                        "val_perf": float(val_perf),
+                        "selection": "val_auroc",
+                    },
+                    ckpt_stem.parent / f"{ckpt_stem.name}_valauroc.pth",
+                )
+                secondary_line = f"Secondary checkpoint (best val AUROC): epoch {epoch}, AUROC {float(val_perf):.4f}"
+                print(secondary_line)
+                _append_log_lines(log_path, [secondary_line])
             if best_monitor_value is not None:
                 if best_epoch is not None:
                     best_display = f"{best_monitor_value:.3f} (epoch {best_epoch})"
@@ -8244,6 +8276,12 @@ def get_args():
         type=int,
         default=None,
         help="Partition / fold index substituted for {partition} in dataset configs.",
+    )
+    parser.add_argument(
+        "--secondary-selection",
+        choices=["val_auroc"],
+        default=None,
+        help="Also keep <stem>_valauroc.pth, the checkpoint with the best validation AUROC (sensitivity analysis).",
     )
     parser.add_argument(
         "--skip-test-eval",
