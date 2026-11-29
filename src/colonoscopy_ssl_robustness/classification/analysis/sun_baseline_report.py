@@ -210,10 +210,20 @@ def _metrics_from_frames(frames: Sequence[EvalFrame], tau: float) -> Dict[str, f
 def _merge_metric_block(
     target: MutableMapping[str, float], computed: Mapping[str, float]
 ) -> None:
+    """Replace the logged metrics by the frame-level ones recomputed from the per-frame CSV.
+
+    Point estimates must use the same computation as the bootstrap (scores for AUPRC/AUROC).
+    A logged value that differs from the recomputed one is kept as ``logged_<key>`` for
+    cross-checking.
+    """
     for key, value in computed.items():
+        numeric = _coerce_float(value)
+        if numeric is None or not math.isfinite(numeric):
+            continue
         existing = _coerce_float(target.get(key))
-        if existing is None or not math.isfinite(existing):
-            target[key] = float(value)
+        if existing is not None and math.isfinite(existing) and abs(existing - numeric) > 1e-9:
+            target[f"logged_{key}"] = float(existing)
+        target[key] = float(numeric)
 
 
 def _aggregate(values: Iterable[float]) -> Optional[MetricAggregate]:
