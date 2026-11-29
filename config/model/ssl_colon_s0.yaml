@@ -1,0 +1,10 @@
+model:
+  key: ssl_colon_s0
+  name: SSL-colon-s0
+  arch: vit_b
+  pretraining: Hyperkvasir
+  # MAE ViT-B/16, HyperKvasir-unlabelled (artefact-cleaned, 99,417 images), seed 0 (docs/revision/mae_runs.md)
+  # SHA-256 26b296477318e5e19f68ae876824ab716d2c100cf9f2646e77e3015cc572357f
+  checkpoint: checkpoints/pretrained/vit_b/mae_hyperkvasir_s0.pth
+  frozen: false
+  ss_framework: mae

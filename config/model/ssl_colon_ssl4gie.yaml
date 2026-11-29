@@ -1,0 +1,10 @@
+model:
+  key: ssl_colon_ssl4gie
+  name: SSL-colon-SSL4GIE
+  arch: vit_b
+  pretraining: Hyperkvasir
+  # MAE ViT-B/16 released with Sanderson and Matuszewski (SSL4GIE, CC BY-NC 4.0), HyperKvasir-unlabelled, norm_pix_loss
+  # SHA-256 3c2e611196a2ad069f5b9333090cd3157a874c28d4b547c4185e1734da8247b5
+  checkpoint: checkpoints/pretrained/vit_b/ssl4gie_hyperkvasir_mae.pth
+  frozen: false
+  ss_framework: mae

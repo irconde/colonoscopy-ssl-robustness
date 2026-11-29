@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# MAE ViT-B/16 pretraining with the arguments of the released checkpoints
+# (docs/revision/mae_runs.md): 400 epochs, batch 128 x accum_iter 2 (effective 256), blr = lr = 1e-3,
+# min_lr 0, warm-up 40 epochs, weight decay 0.05, mask ratio 0.75, input 224, pixel loss without
+# per-patch normalisation, AMP, TF32 on, single GPU.
+#
+# Usage: scripts/pretrain/launch_mae.sh CORPUS_ROOT SEED OUT_DIR [GPU] [EPOCHS]
+#   CORPUS_ROOT  ImageFolder root with one level of subdirectories (e.g. <root>/images/*.jpg)
+#   SEED         training seed (0 and 1 for the released runs)
+#   OUT_DIR      run directory; checkpoints go to OUT_DIR/ckpts/ckpts, TensorBoard to OUT_DIR/tb
+#   GPU          CUDA device index (default 0)
+#   EPOCHS       total epochs of the schedule (default 400; shorter values change the schedule and
+#                are only meant for checks)
+# Environment: ssl4polyp-pretrain (torch 2.4.1, timm 0.3.2), package installed with `pip install -e .`.
+# Pass RESUME=<checkpoint> to resume an interrupted run.
+set -euo pipefail
+if [ "$#" -lt 3 ]; then
+  sed -n '2,15p' "$0"; exit 2
+fi
+CORPUS_ROOT=$1; SEED=$2; OUT_DIR=$3; GPU=${4:-0}; EPOCHS=${5:-400}
+PYTHON=${PYTHON:-python}
+mkdir -p "$OUT_DIR"
+export CUDA_VISIBLE_DEVICES=$GPU CUBLAS_WORKSPACE_CONFIG=:4096:8 PYTHONUNBUFFERED=1
+EXTRA="--accum_iter 2 --warmup_epochs 40 --blr 1e-3 --lr 0.001 --min_lr 0.0 --weight_decay 0.05"
+EXTRA="$EXTRA --mask_ratio 0.75 --input_size 224 --seed $SEED --num_workers 8 --pin_mem --precision amp"
+EXTRA="$EXTRA --save-freq-epochs 10 --save-freq-mins 15 --keep-last 5 --keep-every-n-epochs 50"
+EXTRA="$EXTRA --device cuda --world_size 1 --local_rank -1 --dist_url env:// --start_epoch 0"
+if [ -n "${RESUME:-}" ]; then EXTRA="$EXTRA --resume $RESUME"; fi
+exec "$PYTHON" -m colonoscopy_ssl_robustness.models.mae.run_mae_pretraining \
+  --data-root "$CORPUS_ROOT" --output-dir "$OUT_DIR/ckpts" --log-dir "$OUT_DIR" \
+  --batch-size 128 --epochs "$EPOCHS" --extra-args "$EXTRA"

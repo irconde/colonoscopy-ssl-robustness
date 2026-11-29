@@ -3,3 +3,5 @@
 !/README.md
 !/.gitignore
 !/roots.example.json
+!/mae_lists/
+!/mae_lists/**
