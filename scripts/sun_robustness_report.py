@@ -10,6 +10,8 @@ from colonoscopy_ssl_robustness.classification.analysis.sun_robustness_report im
     discover_runs,
     PRIMARY_RETENTION_METRICS,
     summarize_runs,
+    DEFAULT_PAIRS,
+    REQUIRED_SEEDS,
     write_severity_csv,
     write_tables,
 )
@@ -49,6 +51,24 @@ def parse_args() -> argparse.Namespace:
         nargs="*",
         default=None,
         help="Optional list of model identifiers to include. Defaults to all discovered models.",
+    )
+    parser.add_argument(
+        "--pairs",
+        nargs="*",
+        default=None,
+        help="Comparisons as target:baseline (default: the four revision comparisons).",
+    )
+    parser.add_argument(
+        "--cluster-key",
+        default="case_id",
+        help="Per-case field used as bootstrap cluster (e.g. case_id, source_case_id, recording_id).",
+    )
+    parser.add_argument(
+        "--required-seeds",
+        nargs="*",
+        type=int,
+        default=None,
+        help="Seeds every model must have (default: 13 29 47; pass none to disable).",
     )
     return parser.parse_args()
 
@@ -112,7 +132,12 @@ def main() -> None:
     if not runs:
         print("No matching runs with perturbation summaries were found.")
         return
-    summary = summarize_runs(runs)
+    if args.pairs is None:
+        pairs = DEFAULT_PAIRS
+    else:
+        pairs = tuple(tuple(item.split(":", 1)) for item in args.pairs)
+    required = REQUIRED_SEEDS if args.required_seeds is None else tuple(args.required_seeds)
+    summary = summarize_runs(runs, pairs=pairs, cluster_key=args.cluster_key, required_seeds=required)
     if args.output_json is not None:
         output_json = args.output_json.expanduser()
         output_json.parent.mkdir(parents=True, exist_ok=True)

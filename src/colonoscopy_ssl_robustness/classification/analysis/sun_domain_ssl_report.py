@@ -295,10 +295,37 @@ def compute_t_confidence_interval(
     return lower, upper
 
 
+
+def expected_models_from_experiment_config(path: "Path | str") -> Tuple[str, ...]:
+    """Model keys listed under ``models`` of an experiment config (``model/<key>`` entries)."""
+
+    import yaml
+
+    cfg_path = Path(path)
+    if not cfg_path.exists():
+        cfg_path = Path(__file__).resolve().parents[4] / "config" / str(path)
+    data = yaml.safe_load(cfg_path.read_text(encoding="utf-8")) or {}
+    keys = []
+    for entry in data.get("models") or []:
+        name = entry.get("key") if isinstance(entry, dict) else str(entry)
+        keys.append(str(name).split("/")[-1])
+    if not keys:
+        raise ValueError(f"No models listed in experiment config {cfg_path}")
+    return tuple(keys)
+
+
+def set_expected_models(models: Sequence[str]) -> None:
+    """Replace the models a report expects (default: the submitted pair)."""
+
+    global EXPECTED_MODELS
+    EXPECTED_MODELS = tuple(str(m) for m in models)
+
 __all__ = [
     "PRIMARY_METRICS",
     "ALL_METRICS",
     "EXPECTED_MODELS",
+    "expected_models_from_experiment_config",
+    "set_expected_models",
     "DEFAULT_PAIRED_MODELS",
     "EXPECTED_SEEDS",
     "DEFAULT_BOOTSTRAP",

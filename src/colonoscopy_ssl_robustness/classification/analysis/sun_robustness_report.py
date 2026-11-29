@@ -52,6 +52,15 @@ EXPECTED_PRIMARY_TAU_POLICY = "sun_val_frozen"
 
 
 REQUIRED_SEEDS: Tuple[int, ...] = (13, 29, 47)
+# Comparisons of the submitted tables: (target, baseline).
+SUBMITTED_PAIRS: Tuple[Tuple[str, str], ...] = (("ssl_colon", "ssl_imnet"), ("ssl_colon", "sup_imnet"))
+# Default comparisons of the revision.
+DEFAULT_PAIRS: Tuple[Tuple[str, str], ...] = (
+    ("ssl_colon_s0", "ssl_imnet_99k_s0"),
+    ("ssl_colon_s0", "sup_in1k"),
+    ("ssl_imnet", "sup_in1k"),
+    ("ssl_imnet_99k_s0", "ssl_imnet"),
+)
 
 
 @dataclass(frozen=True)
@@ -1192,14 +1201,13 @@ def _build_t4_table(
     rng_seed: int,
     severity_lockstep: bool,
     cluster_key: str,
+    pairs: Sequence[Tuple[str, str]] = SUBMITTED_PAIRS,
 ) -> List[Dict[str, object]]:
-    target_key = "ssl_colon"
-    baselines = ("ssl_imnet", "sup_imnet")
-    target_entry = models_summary.get(target_key)
-    if not isinstance(target_entry, Mapping):
-        return []
     rows: List[Dict[str, object]] = []
-    for baseline in baselines:
+    for target_key, baseline in pairs:
+        target_entry = models_summary.get(target_key)
+        if not isinstance(target_entry, Mapping):
+            continue
         baseline_entry = models_summary.get(baseline)
         if not isinstance(baseline_entry, Mapping):
             continue
@@ -1249,6 +1257,7 @@ def _build_t4_table(
                 delta_n = int(count_value) if count_value is not None else None
                 row: Dict[str, object] = {
                     "comparison": f"ssl_colon - {baseline}",
+                    "target": target_key,
                     "baseline": baseline,
                     "family": family,
                     "metric": metric,
@@ -1278,14 +1287,13 @@ def _build_t5_table(
     bootstrap: int,
     rng_seed: int,
     cluster_key: str,
+    pairs: Sequence[Tuple[str, str]] = SUBMITTED_PAIRS,
 ) -> List[Dict[str, object]]:
-    target_key = "ssl_colon"
-    baselines = ("ssl_imnet", "sup_imnet")
-    target_entry = models_summary.get(target_key)
-    if not isinstance(target_entry, Mapping):
-        return []
     rows: List[Dict[str, object]] = []
-    for baseline in baselines:
+    for target_key, baseline in pairs:
+        target_entry = models_summary.get(target_key)
+        if not isinstance(target_entry, Mapping):
+            continue
         baseline_entry = models_summary.get(baseline)
         if not isinstance(baseline_entry, Mapping):
             continue
@@ -1337,6 +1345,7 @@ def _build_t5_table(
                 delta_n = int(count_value) if count_value is not None else None
                 row: Dict[str, object] = {
                     "comparison": f"ssl_colon - {baseline}",
+                    "target": target_key,
                     "baseline": baseline,
                     "family": info.family,
                     "tag": tag,
@@ -1372,6 +1381,7 @@ def _build_tables(
     rng_seed: int,
     severity_lockstep: bool,
     cluster_key: str,
+    pairs: Sequence[Tuple[str, str]] = SUBMITTED_PAIRS,
 ) -> Dict[str, object]:
     families = sorted(
         {
@@ -1392,6 +1402,7 @@ def _build_tables(
             rng_seed=rng_seed,
             severity_lockstep=severity_lockstep,
             cluster_key=cluster_key,
+            pairs=pairs,
         ),
         "t5_delta_retention_by_severity": _build_t5_table(
             models_summary,
@@ -1399,6 +1410,7 @@ def _build_tables(
             bootstrap=bootstrap,
             rng_seed=rng_seed,
             cluster_key=cluster_key,
+            pairs=pairs,
         ),
     }
 
@@ -1771,13 +1783,16 @@ def summarize_runs(
     cluster_key: str = "case_id",
     frozen_tau: bool = True,
     severity_lockstep: bool = True,
+    pairs: Sequence[Tuple[str, str]] = SUBMITTED_PAIRS,
+    required_seeds: Optional[Sequence[int]] = REQUIRED_SEEDS,
 ) -> Dict[str, object]:
+    seeds_required: Tuple[int, ...] = tuple(int(s) for s in (required_seeds or ()))
     tag_catalog = _build_tag_catalog(runs)
     _validate_required_perturbations(tag_catalog)
     models_summary: Dict[str, Dict[str, object]] = {}
     severity_rows: List[Dict[str, object]] = []
     for model, seed_map in runs.items():
-        missing = sorted(set(REQUIRED_SEEDS) - {int(seed) for seed in seed_map.keys()})
+        missing = sorted(set(seeds_required) - {int(seed) for seed in seed_map.keys()})
         if missing:
             missing_str = ', '.join(str(seed) for seed in missing)
             raise ValueError(f"Model '{model}' is missing required seeds: {missing_str}")
@@ -1820,7 +1835,10 @@ def summarize_runs(
         macro_retention_stats: Dict[str, Dict[str, float]] = {}
         for metric in PRIMARY_RETENTION_METRICS:
             seed_values: Dict[int, float] = {}
-            for seed in REQUIRED_SEEDS:
+            macro_seeds = seeds_required or tuple(
+                sorted({int(seed) for block in retention_per_seed.values() if isinstance(block, Mapping) for m in block.values() if isinstance(m, Mapping) for seed in m})
+            )
+            for seed in macro_seeds:
                 family_values: List[float] = []
                 for family in families:
                     family_block = retention_per_seed.get(family)
@@ -1855,6 +1873,7 @@ def summarize_runs(
         rng_seed=int(rng_seed),
         severity_lockstep=bool(severity_lockstep),
         cluster_key=str(cluster_key),
+        pairs=tuple((str(a), str(b)) for a, b in pairs),
     )
     provenance = _build_provenance(
         runs,

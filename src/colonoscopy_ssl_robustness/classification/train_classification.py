@@ -2004,8 +2004,27 @@ def _build_case_metrics_export(
     return export
 
 
+def _case_cluster_map(dataset: Optional["PackDataset"]) -> Dict[str, Dict[str, str]]:
+    """``case_id -> {source_case_id, recording_id}`` from the per-row metadata of ``dataset``."""
+
+    clusters: Dict[str, Dict[str, str]] = {}
+    for row in getattr(dataset, "_meta", None) or []:
+        case_id = str(row.get("case_id") or "")
+        if not case_id or case_id in clusters:
+            continue
+        entry = {}
+        for key in ("source_case_id", "recording_id"):
+            value = str(row.get(key) or "").strip()
+            if value:
+                entry[key] = value
+        if entry:
+            clusters[case_id] = entry
+    return clusters
+
+
 def _build_perturbation_export(
-    metrics: Optional[Mapping[str, Any]]
+    metrics: Optional[Mapping[str, Any]],
+    case_clusters: Optional[Mapping[str, Mapping[str, str]]] = None,
 ) -> Optional[Dict[str, Any]]:
     """Select perturbation metrics for export when available."""
 
@@ -2030,6 +2049,11 @@ def _build_perturbation_export(
             if sanitized:
                 per_tag_export[str(tag)] = sanitized
     per_case_export = _build_case_metrics_export(per_case_raw)
+    if per_case_export and case_clusters:
+        # Cluster identifiers per case for the case-clustered bootstrap of the reports.
+        for case_block in per_case_export.values():
+            for case_id, case_metrics in case_block.items():
+                case_metrics.update(case_clusters.get(str(case_id), {}))
     block: Dict[str, Any] = {}
     if per_tag_export:
         block["per_tag"] = dict(sorted(per_tag_export.items()))
@@ -5651,6 +5675,7 @@ def build(args, rank, device: torch.device, distributed: bool):
         train_drop_last=force_train_drop_last,
         augmentation_policy=getattr(args, "augmentation_policy", "full"),
     )
+    args.case_cluster_map = _case_cluster_map(datasets.get("test") or datasets.get(args.test_split))
 
     dataset_summaries: Dict[str, Dict[str, Any]] = {}
     split_specs = {
@@ -6681,7 +6706,7 @@ def train(rank, args):
                 metrics_payload["test_morphology"] = morphology_block
             if run_block:
                 metrics_payload["run"] = run_block
-            perturbation_block = _build_perturbation_export(test_metrics)
+            perturbation_block = _build_perturbation_export(test_metrics, getattr(args, "case_cluster_map", None))
             if perturbation_block:
                 metrics_payload["test_perturbations"] = perturbation_block
             if data_block:
@@ -7926,7 +7951,7 @@ def train(rank, args):
             last_metrics_payload["test_morphology"] = final_morphology_block
         if run_block:
             last_metrics_payload["run"] = run_block
-        perturbation_block = _build_perturbation_export(final_test_metrics)
+        perturbation_block = _build_perturbation_export(final_test_metrics, getattr(args, "case_cluster_map", None))
         if perturbation_block:
             last_metrics_payload["test_perturbations"] = perturbation_block
         if data_block_final:

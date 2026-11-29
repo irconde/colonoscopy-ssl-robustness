@@ -70,11 +70,20 @@ def _parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
         default=None,
         help="Optional path to write the structured summary JSON.",
     )
+    parser.add_argument(
+        "--exp-config",
+        default=None,
+        help="Experiment config whose models list defines the expected models (default: the submitted models).",
+    )
     return parser.parse_args(argv)
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
     args = _parse_args(argv)
+    if args.exp_config:
+        from colonoscopy_ssl_robustness.classification.analysis import sun_baseline_report as _report
+
+        _report.set_expected_models(_report.expected_models_from_experiment_config(args.exp_config))
     runs_root = args.runs_root.expanduser()
     try:
         runs, loader = discover_runs(runs_root, return_loader=True)
