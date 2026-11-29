@@ -2174,6 +2174,9 @@ def _build_run_metadata(
     tf32_state = getattr(args, "tf32_state", None)
     if isinstance(tf32_state, Mapping):
         run_block["tf32"] = dict(tf32_state)
+    partition_value = getattr(args, "partition", None)
+    if partition_value is not None:
+        run_block["partition"] = int(partition_value)
     lr_value = getattr(args, "lr", None)
     if lr_value is not None:
         run_block["lr"] = float(lr_value)
@@ -4215,6 +4218,21 @@ def apply_experiment_config(
 ):
     dataset_cfg = extract_dataset_config(experiment_cfg)
     dataset_cfg = copy.deepcopy(dataset_cfg)
+
+    # Dataset configs may name their packs with a ``{partition}`` placeholder
+    # (e.g. ``folds/p{partition}/...``), resolved from ``--partition``.
+    partition = getattr(args, "partition", None)
+    templated_keys = [
+        key for key, value in dataset_cfg.items() if isinstance(value, str) and "{partition}" in value
+    ]
+    if templated_keys:
+        if partition is None:
+            raise ValueError(
+                f"Dataset config '{dataset_cfg.get('name')}' needs --partition (templated keys: {templated_keys})."
+            )
+        for key in templated_keys:
+            dataset_cfg[key] = dataset_cfg[key].replace("{partition}", str(int(partition)))
+    args.partition = int(partition) if partition is not None else None
 
     cli_percent = getattr(args, "dataset_percent", None)
     cli_seed = getattr(args, "dataset_seed", None)
@@ -8177,6 +8195,12 @@ def get_args():
         ),
     )
     parser.add_argument(
+        "--partition",
+        type=int,
+        default=None,
+        help="Partition / fold index substituted for {partition} in dataset configs.",
+    )
+    parser.add_argument(
         "--skip-test-eval",
         action="store_true",
         help="Never evaluate the test split (validation-only runs such as the learning-rate sweep).",
@@ -8216,8 +8240,12 @@ def get_args():
     return parsed
 
 
-def main():
-    args = get_args()
+def prepare_run(args) -> Dict[str, Any]:
+    """Resolve config, packs, seeds and output layout for ``args`` without touching the GPU.
+
+    Shared by :func:`main` and dry runs that check configurations before launching.
+    """
+
     overrides = _flatten_override_args(getattr(args, "overrides", None))
     args.overrides = overrides
     resolved_overrides: Dict[str, Any] = {}
@@ -8343,6 +8371,24 @@ def main():
     args.model_tag = layout.get("model_tag")
     thresholds_root = Path(layout.get("base_dir", "checkpoints")).expanduser()
     args.thresholds_root = str(thresholds_root.parent / "thresholds")
+
+    return {
+        "experiment_cfg": experiment_cfg,
+        "dataset_cfg": dataset_cfg,
+        "dataset_resolved": dataset_resolved,
+        "selected_model": selected_model,
+        "resolved_overrides": resolved_overrides,
+    }
+
+
+def main():
+    args = get_args()
+    prepared = prepare_run(args)
+    experiment_cfg = prepared["experiment_cfg"]
+    dataset_cfg = prepared["dataset_cfg"]
+    dataset_resolved = prepared["dataset_resolved"]
+    selected_model = prepared["selected_model"]
+    resolved_overrides = prepared["resolved_overrides"]
 
     set_determinism(_get_active_seed(args))
     output_dir = Path(args.output_dir)
