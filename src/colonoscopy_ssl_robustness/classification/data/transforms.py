@@ -120,6 +120,22 @@ def _apply_occlusion(img: Image.Image, area_fraction: float, rng: random.Random)
     return result
 
 
+def _draw_stored_occlusion(img: Image.Image, spec: str) -> Image.Image:
+    """Draw a precomputed rectangle ``x0,y0,x1,y1@size`` (inclusive corners on a size x size frame)."""
+
+    coords, _, size_text = spec.partition("@")
+    x0, y0, x1, y1 = (int(v) for v in coords.split(","))
+    width, height = img.size
+    size = int(size_text) if size_text else width
+    if (width, height) != (size, size):
+        sx, sy = width / float(size), height / float(size)
+        x0, x1 = int(round(x0 * sx)), int(round(x1 * sx))
+        y0, y1 = int(round(y0 * sy)), int(round(y1 * sy))
+    result = img.copy()
+    ImageDraw.Draw(result).rectangle([x0, y0, x1, y1], fill=(0, 0, 0))
+    return result
+
+
 def _row_hmac_seed(row: Mapping[str, object], key: bytes) -> int:
     digest = hmac.new(
         key,
@@ -192,6 +208,9 @@ class PerRowPerturbations:
             contrast_val = contrast_val if contrast_val is not None else parsed_c
             return _apply_brightness_contrast(img, brightness_val, contrast_val)
         if variant_lower.startswith("occ"):
+            stored = str(row.get("occlusion_box") or "").strip()
+            if stored:
+                return _draw_stored_occlusion(img, stored)
             area = row.get("bbox_area_frac")
             area_val = float(area) if area not in (None, "", -1, "-1", "-1.0") else None
             if area_val is None:
