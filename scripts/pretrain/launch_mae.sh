@@ -12,7 +12,8 @@
 #   EPOCHS       total epochs of the schedule (default 400; shorter values change the schedule and
 #                are only meant for checks)
 # Environment: MAE pretraining environment (torch 2.4.1, timm 0.3.2), package installed with `pip install -e .`.
-# Pass RESUME=<checkpoint> to resume an interrupted run.
+# Pass RESUME=<checkpoint> to resume an interrupted run; NORM_PIX=1 adds --norm_pix_loss (per-patch
+# normalised pixel targets), the only change of the norm-pix runs.
 set -euo pipefail
 if [ "$#" -lt 3 ]; then
   sed -n '2,15p' "$0"; exit 2
@@ -26,6 +27,7 @@ EXTRA="$EXTRA --mask_ratio 0.75 --input_size 224 --seed $SEED --num_workers 8 --
 EXTRA="$EXTRA --save-freq-epochs 10 --save-freq-mins 15 --keep-last 5 --keep-every-n-epochs 50"
 EXTRA="$EXTRA --device cuda --world_size 1 --local_rank -1 --dist_url env:// --start_epoch 0"
 if [ -n "${RESUME:-}" ]; then EXTRA="$EXTRA --resume $RESUME"; fi
+if [ "${NORM_PIX:-0}" = 1 ]; then EXTRA="$EXTRA --norm_pix_loss"; fi
 exec "$PYTHON" -m colonoscopy_ssl_robustness.models.mae.run_mae_pretraining \
   --data-root "$CORPUS_ROOT" --output-dir "$OUT_DIR/ckpts" --log-dir "$OUT_DIR" \
   --batch-size 128 --epochs "$EPOCHS" --extra-args "$EXTRA"
