@@ -23,6 +23,10 @@ MODELS = [
     "ssl_colon_s1",
     "ssl_colon_ssl4gie",
     "sup_imnet",
+    # Exploratory norm-pix encoders (docs/revision/exploratory_normpix.md); listed so the launcher can
+    # select them; the registered analyses use only the models above.
+    "ssl_colon_np",
+    "ssl_imnet_99k_np",
 ]
 
 

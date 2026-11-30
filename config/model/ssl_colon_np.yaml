@@ -1,0 +1,9 @@
+model:
+  key: ssl_colon_np
+  name: SSL-colon-np
+  arch: vit_b
+  pretraining: Hyperkvasir
+  # Exploratory (docs/revision/exploratory_normpix.md): MAE ViT-B/16 as SSL-colon-s0 with --norm_pix_loss.
+  checkpoint: checkpoints/pretrained/vit_b/mae_hyperkvasir_np.pth
+  frozen: false
+  ss_framework: mae

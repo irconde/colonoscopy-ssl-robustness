@@ -1,0 +1,9 @@
+model:
+  key: ssl_imnet_99k_np
+  name: SSL-imnet-99k-np
+  arch: vit_b
+  pretraining: ImageNet_self
+  # Exploratory (docs/revision/exploratory_normpix.md): MAE ViT-B/16 as SSL-imnet-99k-s0 with --norm_pix_loss.
+  checkpoint: checkpoints/pretrained/vit_b/mae_imagenet99k_np.pth
+  frozen: false
+  ss_framework: mae
