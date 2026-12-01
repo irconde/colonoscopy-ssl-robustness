@@ -30,3 +30,5 @@ __pycache__/
 
 # Cross-validation perturbation rows are regenerated with scripts/build_cv_packs.sh (manifests are versioned)
 /data_packs/sun_cv5_*_perturb/*.csv
+# Phase 3 perturbation rows are regenerated with scripts/build_phase3_packs.sh (manifests are versioned)
+/data_packs/*_perturb3/*.csv

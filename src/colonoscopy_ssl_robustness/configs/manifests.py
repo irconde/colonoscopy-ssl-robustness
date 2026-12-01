@@ -347,6 +347,20 @@ def resolve_paths(
     return paths
 
 
+def _resolve_fill_sources(rows: Sequence[Row], roots_map: Optional[Mapping[str, str]]) -> None:
+    """Resolve the donor frame of ``occfill_mucosa`` rows (``fill_source_path``) like ``frame_path``.
+
+    The absolute path is stored in ``fill_source_abs``; rows without a donor are left unchanged.
+    """
+
+    donors = [row for row in rows if str(row.get("fill_source_path") or "").strip()]
+    if not donors:
+        return
+    proxies = [{**row, "frame_path": row["fill_source_path"]} for row in donors]
+    for row, path in zip(donors, resolve_paths(proxies, roots_map)):
+        row["fill_source_abs"] = str(path)
+
+
 def load_pack(
     train: Optional[Path] = None,
     val: Optional[Path] = None,
@@ -503,6 +517,7 @@ def load_pack(
                         )
                     )
         paths = resolve_paths(rows, roots_map)
+        _resolve_fill_sources(rows, roots_map)
         labels: Labels = [row.get("label", "") for row in rows]
         result[name] = (paths, labels, rows)
         used_csvs.append(csv_path)

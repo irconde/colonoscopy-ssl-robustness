@@ -136,6 +136,105 @@ def _draw_stored_occlusion(img: Image.Image, spec: str) -> Image.Image:
     return result
 
 
+def _box_region(spec: str, width: int, height: int) -> tuple[int, int, int, int]:
+    """Pixel region of a stored rectangle ``x0,y0,x1,y1@size`` as drawn by ``_draw_stored_occlusion``.
+
+    ``ImageDraw.rectangle`` fills the inclusive corners, clipped to the frame; the returned corners are
+    inclusive and already clipped, so the region spans ``x1 - x0 + 1`` columns.
+    """
+
+    coords, _, size_text = spec.partition("@")
+    x0, y0, x1, y1 = (int(v) for v in coords.split(","))
+    size = int(size_text) if size_text else width
+    if (width, height) != (size, size):
+        sx, sy = width / float(size), height / float(size)
+        x0, x1 = int(round(x0 * sx)), int(round(x1 * sx))
+        y0, y1 = int(round(y0 * sy)), int(round(y1 * sy))
+    return max(0, x0), max(0, y0), min(width - 1, x1), min(height - 1, y1)
+
+
+def _fill_stored_box(img: Image.Image, spec: str, fill: str, row: Mapping[str, object]) -> Image.Image:
+    """Fill the stored rectangle with the frame mean (``mean``) or a crop of a donor frame (``mucosa``)."""
+
+    import numpy as np
+
+    result = img.copy()
+    x0, y0, x1, y1 = _box_region(spec, *result.size)
+    w, h = x1 - x0 + 1, y1 - y0 + 1
+    if fill == "mean":
+        arr = np.asarray(result, dtype=np.float64)
+        colour = tuple(int(round(v)) for v in arr.reshape(-1, 3).mean(axis=0))
+        ImageDraw.Draw(result).rectangle([x0, y0, x1, y1], fill=colour)
+        return result
+    if fill == "mucosa":
+        source = str(row.get("fill_source_abs") or "").strip()
+        if not source:
+            raise ValueError(f"occfill_mucosa row without a resolved donor frame: {row.get('frame_id')}")
+        dx, dy = (int(v) for v in str(row["fill_box"]).partition("@")[0].split(","))
+        with Image.open(source) as donor_img:
+            donor = T.Resize(result.size[::-1])(donor_img.convert("RGB"))
+        patch = donor.crop((dx, dy, dx + w, dy + h))
+        if patch.size != (w, h):
+            raise ValueError(f"donor crop out of range for {row.get('frame_id')}")
+        result.paste(patch, (x0, y0))
+        return result
+    raise ValueError(f"unknown occlusion fill '{fill}'")
+
+
+def motion_kernel(length: int, angle_deg: float):
+    """Normalised linear motion-blur kernel of ``length`` px at ``angle_deg`` (L x L, bilinear splatting)."""
+
+    import numpy as np
+
+    length = int(length)
+    kernel = np.zeros((length, length), dtype=np.float64)
+    c = (length - 1) / 2.0
+    theta = math.radians(float(angle_deg))
+    for t in np.linspace(-c, c, 4 * length):
+        x, y = c + t * math.cos(theta), c - t * math.sin(theta)
+        ix, iy = int(math.floor(x)), int(math.floor(y))
+        fx, fy = x - ix, y - iy
+        for dx, dy, wgt in ((0, 0, (1 - fx) * (1 - fy)), (1, 0, fx * (1 - fy)), (0, 1, (1 - fx) * fy), (1, 1, fx * fy)):
+            if 0 <= ix + dx < length and 0 <= iy + dy < length:
+                kernel[iy + dy, ix + dx] += wgt
+    return kernel / kernel.sum()
+
+
+def _apply_motion(img: Image.Image, length: int, angle_deg: float) -> Image.Image:
+    import numpy as np
+    from scipy.ndimage import convolve
+
+    kernel = motion_kernel(length, angle_deg)
+    arr = np.asarray(img, dtype=np.float64)
+    out = np.stack([convolve(arr[..., ch], kernel, mode="reflect") for ch in range(arr.shape[2])], axis=-1)
+    return Image.fromarray(np.clip(np.rint(out), 0, 255).astype(np.uint8), mode="RGB")
+
+
+def _num(row: Mapping[str, object], key: str) -> Optional[float]:
+    value = row.get(key)
+    if value in (None, "", -1, "-1", "-1.0"):
+        return None
+    return float(value)
+
+
+def _apply_compound(img: Image.Image, row: Mapping[str, object]) -> Image.Image:
+    """Phase 3 compound conditions, in a fixed order: blur, brightness/contrast, black box, JPEG."""
+
+    sigma = _num(row, "blur_sigma")
+    if sigma is not None and sigma > 0:
+        img = img.filter(ImageFilter.GaussianBlur(radius=sigma))
+    brightness, contrast = _num(row, "brightness"), _num(row, "contrast")
+    if brightness is not None or contrast is not None:
+        img = _apply_brightness_contrast(img, brightness, contrast)
+    box = str(row.get("occlusion_box") or "").strip()
+    if box:
+        img = _draw_stored_occlusion(img, box)
+    quality = _num(row, "jpeg_q")
+    if quality is not None:
+        img = _apply_jpeg(img, int(round(quality)))
+    return img
+
+
 def _row_hmac_seed(row: Mapping[str, object], key: bytes) -> int:
     digest = hmac.new(
         key,
@@ -174,6 +273,14 @@ class PerRowPerturbations:
         seed = int(rng_seed) if rng_seed not in (None, "", -1, "-1") else _row_hmac_seed(row, self.key)
         rng = random.Random(seed)
         variant_lower = variant.lower()
+        # Phase 3 kinds first: their ids share prefixes with the Phase 2 families ("occ", "bc").
+        if variant_lower.startswith("cmp_"):
+            return _apply_compound(img, row)
+        if variant_lower.startswith("motion"):
+            return _apply_motion(img, int(float(row["motion_length"])), float(row["motion_angle"]))
+        if variant_lower.startswith("occfill_"):
+            fill = variant_lower.split("_")[1]
+            return _fill_stored_box(img, str(row["occlusion_box"]), fill, row)
         if variant_lower.startswith("blur"):
             sigma = row.get("blur_sigma")
             sigma_val = float(sigma) if sigma not in (None, "", -1, "-1", "-1.0") else None

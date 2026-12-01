@@ -1,0 +1,128 @@
+name: polypgen-clean-test-extended_perturb3
+version: '0.0'
+generator:
+  repo: polyp-db-analysis
+  git_commit: e0b13056230f53d1a3ba66040bff10375d48f00f
+  command: polypdb external perturb3 --pack ../colonoscopy-ssl-robustness/data_packs/polypgen_clean_test_extended
+    --out ../colonoscopy-ssl-robustness/data_packs/polypgen_ext_perturb3 --rng-master-seed
+    47
+  git_dirty: false
+  environment:
+    python: 3.12.16
+    pandas: 2.3.3
+    numpy: 2.5.4
+evaluation_runtime:
+  generate_perturbations_on_the_fly: true
+  rng_master_seed: 47
+  per_row_seed_rule: HMAC_SHA256(master_seed, f'{orig_frame_id}:{perturbation_id}')
+    -> uint32
+  occlusion_bbox_rule: occlusion_geometry on the resized frame from random.Random(seed
+    of occ_a<severity>); occfill_mean uses the same rectangle filled with the per-channel
+    frame mean
+  frame_size: 224
+policy:
+  unit_of_split: frame
+roots:
+  polypgen_clean: /workspace/code/SSL4POLYP/data/polypgen
+parent_pack:
+  name: polypgen-clean-test-extended
+  path: ../colonoscopy-ssl-robustness/data_packs/polypgen_clean_test_extended
+  test_hash: 32d8ed6a5fb8494014ff8d4a3a693dc378852f2671274ffa9e07104295c72f4a
+perturbations:
+- id: clean
+  kind: clean
+- id: blur_sigma_0p5
+  kind: gaussian_blur
+  params:
+    sigma: 0.5
+- id: blur_sigma_1p0
+  kind: gaussian_blur
+  params:
+    sigma: 1.0
+- id: blur_sigma_1p5
+  kind: gaussian_blur
+  params:
+    sigma: 1.5
+- id: blur_sigma_2p0
+  kind: gaussian_blur
+  params:
+    sigma: 2.0
+- id: occ_a0p05
+  kind: occlusion_block
+  params:
+    area_frac: 0.05
+    mode: rectangle_aspect_u0.5_2.0
+- id: occ_a0p10
+  kind: occlusion_block
+  params:
+    area_frac: 0.1
+    mode: rectangle_aspect_u0.5_2.0
+- id: occ_a0p20
+  kind: occlusion_block
+  params:
+    area_frac: 0.2
+    mode: rectangle_aspect_u0.5_2.0
+- id: occfill_mean_a0p05
+  kind: occlusion_fill
+  params:
+    fill: mean
+    area_frac: 0.05
+- id: occfill_mean_a0p10
+  kind: occlusion_fill
+  params:
+    fill: mean
+    area_frac: 0.1
+- id: occfill_mean_a0p20
+  kind: occlusion_fill
+  params:
+    fill: mean
+    area_frac: 0.2
+assertions:
+  per_condition_row_count:
+    clean: 4628
+    blur_sigma_0p5: 4628
+    blur_sigma_1p0: 4628
+    blur_sigma_1p5: 4628
+    blur_sigma_2p0: 4628
+    occ_a0p05: 4628
+    occ_a0p10: 4628
+    occ_a0p20: 4628
+    occfill_mean_a0p05: 4628
+    occfill_mean_a0p10: 4628
+    occfill_mean_a0p20: 4628
+  test_frames: 4628
+  unique_key:
+  - orig_frame_id
+  - perturbation_id
+generated_at: '2026-12-01T12:35:56.819351+00:00'
+hashes:
+  test: af29164e4fc85a7ab5589387d998172c3a21965be49766553a71acbfc0718d41
+counts:
+  test:
+    frames: 50908
+    pos: 13794
+    neg: 37114
+    pos_cases: 6
+    neg_cases: 7
+summary_by_split:
+- split: test
+  pos_cases: 6
+  neg_cases: 7
+  frames: 50908
+  pos_frames: 13794
+  neg_frames: 37114
+  label_counts:
+    pos: 13794
+    neg: 37114
+case_lengths:
+  2805: 1
+  2893: 1
+  4983: 1
+  2497: 1
+  1969: 1
+  671: 1
+  35090: 1
+inputs:
+  polypgen_clean:
+    frames_parquet_sha256: null
+    cases_parquet_sha256: null
