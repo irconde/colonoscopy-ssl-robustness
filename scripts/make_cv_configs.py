@@ -27,6 +27,11 @@ MODELS = [
     # select them; the registered analyses use only the models above.
     "ssl_colon_np",
     "ssl_imnet_99k_np",
+    # Phase 3 recipe experiment (docs/revision/phase3_plan.md, section 7), listed when pretrained.
+    "ssl_colon_rcp_s0",
+    "ssl_colon_rcp_s1",
+    "ssl_imnet_99k_rcp_s0",
+    "ssl_imnet_99k_rcp_s1",
 ]
 
 
@@ -89,7 +94,7 @@ def main() -> int:
                 },
                 header,
             )
-            common = {"models": [f"model/{m}" for m in MODELS]}
+            common = {"models": [f"model/{m}" for m in MODELS if (args.repo / "config" / "model" / f"{m}.yaml").exists()]}
             _dump(
                 args.repo / "config" / "exp" / f"cv_finetune_r{r}_f{k}.yaml",
                 {

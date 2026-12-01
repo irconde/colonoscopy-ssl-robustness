@@ -30,7 +30,7 @@ EXTRA_ARGS=${EXTRA_ARGS:-}
 SEEDS=(47 29 13)
 export CUDA_VISIBLE_DEVICES=$GPU CUBLAS_WORKSPACE_CONFIG=:4096:8 PYTHONUNBUFFERED=1
 
-declare -A LR_SOURCE=([ssl_colon_s1]=ssl_colon_s0 [ssl_colon_ssl4gie]=ssl_colon_s0 [ssl_imnet_99k_s1]=ssl_imnet_99k_s0 [sup_imnet]=sup_in1k)
+declare -A LR_SOURCE=([ssl_colon_s1]=ssl_colon_s0 [ssl_colon_ssl4gie]=ssl_colon_s0 [ssl_imnet_99k_s1]=ssl_imnet_99k_s0 [sup_imnet]=sup_in1k [ssl_colon_rcp_s1]=ssl_colon_rcp_s0 [ssl_imnet_99k_rcp_s1]=ssl_imnet_99k_rcp_s0)
 TRAIN=(-m colonoscopy_ssl_robustness.classification.train_classification --roots data/roots.json)
 
 train() { # out_dir exp model seed regime lr extra...

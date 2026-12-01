@@ -13,7 +13,9 @@
 #                are only meant for checks)
 # Environment: MAE pretraining environment (torch 2.4.1, timm 0.3.2), package installed with `pip install -e .`.
 # Pass RESUME=<checkpoint> to resume an interrupted run; NORM_PIX=1 adds --norm_pix_loss (per-patch
-# normalised pixel targets), the only change of the norm-pix runs.
+# normalised pixel targets), the only change of the norm-pix runs. ACCUM, BLR and LR override the
+# gradient accumulation (per-step batch stays 128) and the learning rates; the recipe runs of Phase 3
+# (docs/revision/phase3_plan.md, section 7) use NORM_PIX=1 ACCUM=6 BLR=1.5e-4 LR=4.5e-4 (SSL4GIE arguments).
 set -euo pipefail
 if [ "$#" -lt 3 ]; then
   sed -n '2,15p' "$0"; exit 2
@@ -22,7 +24,7 @@ CORPUS_ROOT=$1; SEED=$2; OUT_DIR=$3; GPU=${4:-0}; EPOCHS=${5:-400}
 PYTHON=${PYTHON:-python}
 mkdir -p "$OUT_DIR"
 export CUDA_VISIBLE_DEVICES=$GPU CUBLAS_WORKSPACE_CONFIG=:4096:8 PYTHONUNBUFFERED=1
-EXTRA="--accum_iter 2 --warmup_epochs 40 --blr 1e-3 --lr 0.001 --min_lr 0.0 --weight_decay 0.05"
+EXTRA="--accum_iter ${ACCUM:-2} --warmup_epochs 40 --blr ${BLR:-1e-3} --lr ${LR:-0.001} --min_lr 0.0 --weight_decay 0.05"
 EXTRA="$EXTRA --mask_ratio 0.75 --input_size 224 --seed $SEED --num_workers 8 --pin_mem --precision amp"
 EXTRA="$EXTRA --save-freq-epochs 10 --save-freq-mins 15 --keep-last 5 --keep-every-n-epochs 50"
 EXTRA="$EXTRA --device cuda --world_size 1 --local_rank -1 --dist_url env:// --start_epoch 0"

@@ -1,0 +1,11 @@
+model:
+  key: ssl_imnet_99k_rcp_s1
+  name: SSL-imnet-99k-rcp-s1
+  arch: vit_b
+  pretraining: ImageNet_self
+  # Phase 3 recipe experiment (docs/revision/phase3_plan.md, section 7): MAE ViT-B/16 on the ImageNet-1k
+  # subset of seed 29 with the SSL4GIE arguments (norm_pix_loss, batch 128 x accum_iter 6, blr 1.5e-4,
+  # lr 4.5e-4), seed 1.
+  checkpoint: checkpoints/pretrained/vit_b/mae_imagenet99k_rcp_s1.pth
+  frozen: false
+  ss_framework: mae
