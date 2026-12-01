@@ -37,7 +37,11 @@ sys.path.insert(0, str(ROOT / "src"))
 from colonoscopy_ssl_robustness.classification.analysis.cv_stats import holm, outcome, paired_test  # noqa: E402
 
 PACKS = ROOT / "data_packs"
-CELLS = [(r, k) for r in range(3) for k in range(5)]
+import os  # noqa: E402
+
+# PHASE3_TEST_CELLS="0:0,0:1,..." restricts the cells, only to test the script on a partial grid.
+CELLS = ([tuple(int(x) for x in c.split(":")) for c in os.environ["PHASE3_TEST_CELLS"].split(",")]
+         if os.environ.get("PHASE3_TEST_CELLS") else [(r, k) for r in range(3) for k in range(5)])
 SEEDS = {0: 47, 1: 29, 2: 13}
 MARGIN, RATIO, N_BOOT = 0.02, 40.0 / 120.0, 2000
 MODELS = ["sup_in1k", "sup_imnet", "ssl_imnet", "ssl_imnet_99k_s0", "ssl_imnet_99k_s1", "ssl_colon_s0",
