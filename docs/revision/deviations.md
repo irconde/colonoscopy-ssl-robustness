@@ -25,3 +25,16 @@ Each entry: date, what, why. Entries are appended, never edited.
    per-frame predictions at the frozen validation threshold, pooled per repetition.
 7. **2026-11-30, frozen-encoder probe.** Not in the plan; reported as exploratory. Its feature
    extraction was deferred until the GPUs were free after the exploratory norm-pix pretraining.
+
+## Phase 3 (plan: `docs/revision/phase3_plan.md`, tag phase3-plan-v1)
+
+8. **2026-12-01, mucosa donor crops (clarification, before any evaluation).** The plan draws the donor
+   frame and crop position of `occfill_mucosa` from the row seed. Negative SUN frames have a black
+   border, so a crop could be partly black and reproduce the black block. The pack builder redraws
+   (same RNG) while more than 1% of the crop has all channels below 20; at most 3 draws were needed in
+   any cell. Donors are negative frames of the cell's training split (checked by
+   `scripts/check_phase3_packs.py`), so no test or validation frame is used as filler.
+9. **2026-12-01, PolypGen pack provenance (clarification).** `data_packs/polypgen_clean_test_extended`
+   is the PolypGen clean test pack built for the submission (polyp-db-analysis d78ed76, staged in the
+   v3 pack workspace), copied byte for byte; images are read from the SSL4POLYP data folder (not
+   modified).
