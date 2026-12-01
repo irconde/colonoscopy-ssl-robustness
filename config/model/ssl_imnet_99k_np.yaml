@@ -5,5 +5,6 @@ model:
   pretraining: ImageNet_self
   # Exploratory (docs/revision/exploratory_normpix.md): MAE ViT-B/16 as SSL-imnet-99k-s0 with --norm_pix_loss.
   checkpoint: checkpoints/pretrained/vit_b/mae_imagenet99k_np.pth
+  checkpoint_sha256: 4047449c4077f223ebdaaaab584bf1778578be1be13b41dfc4e6cd776e0e30e5
   frozen: false
   ss_framework: mae
