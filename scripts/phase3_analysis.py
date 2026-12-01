@@ -68,7 +68,7 @@ PHASE2_KIND = {"phase3": "robustness", "phase3_valauroc": "robustness_valauroc"}
 def outputs(directory: Path, pack_csv: Path) -> pd.DataFrame:
     out = pd.read_csv(next(directory.rglob("*_test_outputs.csv")), usecols=["frame_id", "prob", "label", "pred"])
     cols = ["frame_id", "perturbation_id", "recording_id", "polyp_coverage", "polyp_bboxes", "width", "height", "case_id"]
-    pack = pd.read_csv(pack_csv, usecols=lambda c: c in cols, dtype={"recording_id": str, "case_id": str})
+    pack = pd.read_csv(pack_csv, usecols=lambda c: c in cols, dtype={"recording_id": str, "case_id": str}, low_memory=False)
     if len(out) != len(pack) or not (out.frame_id.values == pack.frame_id.values).all():
         raise ValueError(f"{directory}: outputs do not match {pack_csv}")
     return pd.concat([out, pack.drop(columns="frame_id")], axis=1)
@@ -251,7 +251,8 @@ def weighted_auroc(scores, labels, weights):
     below = np.cumsum(ng, axis=1) - ng  # negatives with strictly lower score, per group
     credit = below[:, group] + 0.5 * ng[:, group]
     num = (wp * credit).sum(1)
-    return num / (wp.sum(1) * wn.sum(1))
+    with np.errstate(invalid="ignore", divide="ignore"):
+        return num / (wp.sum(1) * wn.sum(1))
 
 
 def polypgen(cv, rng):
@@ -291,7 +292,9 @@ def polypgen(cv, rng):
                 boot = np.mean([c["clean"]["boot"] - np.mean([c[x]["boot"] for x in conds], axis=0) for c in per_cell], axis=0)
             rows.append({"model": model, "quantity": "clean AUROC" if fam == "clean" else f"{fam} AUROC degradation",
                          "mean_over_cells": float(cell_v.mean()), "cell_min": float(cell_v.min()), "cell_max": float(cell_v.max()),
-                         "cluster_boot_lo": float(np.percentile(boot, 2.5)), "cluster_boot_hi": float(np.percentile(boot, 97.5))})
+                         # replicates that draw no positive (or no negative) cluster have no AUROC and are dropped
+                         "cluster_boot_lo": float(np.nanpercentile(boot, 2.5)), "cluster_boot_hi": float(np.nanpercentile(boot, 97.5)),
+                         "boot_valid": int(np.isfinite(boot).sum())})
         for cond in ["clean"] + FAMILIES["occlusion"] + FAMILIES["occ_mean"]:
             rows.append({"model": model, "quantity": f"{cond} F1 / recall / FPR at SUN threshold",
                          "f1": float(np.mean([c[cond]["f1"] for c in per_cell])),
@@ -449,6 +452,8 @@ def main() -> int:
     rows = []
     for regime in ("geo", "full"):
         ms = [m for m in MODELS if have(v, regime, [m])]
+        if not ms:
+            continue
         for fam in NEW + ["occ_mean", "occ_mucosa"]:
             x = np.array([v[(regime, m, r, k)]["clean"] for m in ms for r, k in CELLS])
             y = np.array([np.mean([v[(regime, m, r, k)][c] for c in FAMILIES[fam]]) for m in ms for r, k in CELLS])
