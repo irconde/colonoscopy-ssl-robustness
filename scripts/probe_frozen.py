@@ -195,11 +195,11 @@ def cached(model, model_key, rows, sun_root, device, cache_dir: Path):
     ).hexdigest()[:20]
     path = cache_dir / model_key / f"{key}.npz"
     if path.exists():
-        data = np.load(path)
+        data = np.load(str(path))
         return data["cls"], data["mean"]
     cls, mean = extract(model, rows, sun_root, device)
     path.parent.mkdir(parents=True, exist_ok=True)
-    np.savez(path, cls=cls, mean=mean)
+    np.savez(str(path), cls=cls, mean=mean)
     return cls, mean
 
 
