@@ -2,7 +2,8 @@
 # taken from the installed packages of the fine-tuning environment: Python 3.8, CUDA 12.1 wheels.
 # Install with: pip install -r requirements-revision.txt --extra-index-url https://download.pytorch.org/whl/cu121
 # MAE pretraining used a separate environment with timm 0.3.2 (see docs/revision/mae_runs.md).
-# requirements.txt / requirements.lock.txt pin the runtime of the originally submitted experiments.
+# requirements.txt lists the direct dependencies of this runtime; requirements-submitted*.txt pin the runtime
+# of the originally submitted experiments.
 absl-py==2.3.1
 asttokens==3.0.0
 backcall==0.2.0

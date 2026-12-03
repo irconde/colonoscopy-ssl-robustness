@@ -1,22 +1,15 @@
 # Data directory
 
-Store raw datasets, extracted frames, and manifest resources in this folder.
-The repository keeps the directory structure under version control while
-ignoring the actual data.
+Datasets and the roots mapping. Only this README, `roots.example.json` and `mae_lists/` are versioned.
 
-A recommended layout is:
+- `roots.json`: maps the root identifiers of the pack manifests to absolute paths. The packs use `sun` (SUN
+  colonoscopy video database) and `polypgen_clean` (PolypGen). Copy `roots.example.json` and edit it.
+- `mae_lists/`: file lists of the MAE pretraining corpora (HyperKvasir-unlabeled, artefact-cleaned; ImageNet-1k
+  subsets of 99,417 images) and their SHA-256 (`docs/revision/mae_runs.md`).
 
+```json
+{
+  "sun": "/absolute/path/to/sun",
+  "polypgen_clean": "/absolute/path/to/polypgen"
+}
 ```
-data/
-├─ roots.json              # maps manifest root identifiers to absolute paths
-├─ roots.example.json      # sample template provided by the repo
-├─ hyperkvasir/
-│  ├─ train/
-│  ├─ val/
-│  └─ test/
-└─ additional_dataset/
-   └─ ...
-```
-
-Copy `roots.example.json` to `roots.json` and edit the paths to point to your
-local storage before launching experiments.

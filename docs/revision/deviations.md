@@ -55,3 +55,10 @@ Each entry: date, what, why. Entries are appended, never edited.
     and of the corrected repeated k-fold test. Retention is a secondary, descriptive measure; no
     registered test changes. Recall retention by polyp-coverage stratum stays pooled per repetition
     (phase3_plan.md, section on strata), because a single cell holds few polyp recordings per stratum.
+12. **2026-12-03, status of the Phase 3 plan (clarification).** `phase3_plan.md` was committed (tag
+    `phase3-plan-v1`) on 2026-12-01 at 12:22 UTC, before the Phase 3 evaluation (12:36 UTC) and the recipe
+    pretraining (12:47 UTC) were launched, but it was first pushed to the public repository on 2026-12-03,
+    after those evaluations. Its date rests on the commit timestamp only, and the commit was rewritten on
+    2026-12-03 (entry 10). The plan is therefore a plan specified in advance, not a public pre-registration;
+    the words "registered" in `phase3_plan.md` refer to the local commit and tag. `analysis_plan.md`
+    (tag analysis-plan-v1) was pushed before the cross-validation runs were launched.

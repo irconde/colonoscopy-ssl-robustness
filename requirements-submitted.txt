@@ -1,0 +1,13 @@
+# Direct dependencies of the originally submitted experiments (PyTorch 1.9.0, CUDA 11.1). Kept for reference;
+# the revision runtime is in requirements.txt and requirements-revision.txt.
+numpy==1.21.6
+opencv-python==4.5.5.64
+Pillow==10.4.0
+scikit-learn==1.0.2
+timm==0.4.12
+torch==1.9.0+cu111
+torchvision==0.10.0+cu111
+torchmetrics==1.1.2
+tensorboard==2.14.0
+PyYAML==6.0.2
+lightning-utilities==0.11.9

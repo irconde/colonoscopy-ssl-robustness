@@ -1,49 +1,26 @@
 # Checkpoints directory
 
-Use this folder as the default location for trained model weights and
-snapshots produced by experiments. Suggested structure:
+Default location for encoder weights and for the outputs of fine-tuning and evaluation runs. Nothing in this
+folder is versioned.
 
 ```
 checkpoints/
-├─ pretrained/              # immutable inputs (drop in once)
-│  └─ vit_b/
-│     ├─ mae_imagenet.pth
-│     └─ mae_hyperkvasir.pth
-└─ classification/          # outputs from fine-tuning jobs
-    ├─ sun_baseline_seed13/
-   │  ├─ best.pth
-   │  ├─ last.pth
-   │  ├─ tau.json
-   │  └─ tb/
-    ├─ sun_baseline_seed29/
-    ├─ sun_baseline_seed47/
-    └─ sun_robustness_seed13/
+├─ pretrained/vit_b/         # encoder weights; file names and SHA-256 in config/model/*.yaml
+│  ├─ mae_hyperkvasir_s0.pth, mae_hyperkvasir_s1.pth, mae_imagenet99k_s0.pth, ...
+│  ├─ mae_imagenet.pth, ssl4gie_hyperkvasir_mae.pth, sup_in1k_augreg.pth
+│  └─ B_16-i21k-300ep-...-imagenet2012-...-res_224.npz
+└─ classification/
+   ├─ cv/                    # cross-validation grid (scripts/run_cv_grid.sh, run_phase3_eval.sh)
+   │  └─ <regime>/r<r>/f<k>/<model>/
+   │     ├─ lr<rate>/        # fine-tuning run(s); learning-rate candidates in geo
+   │     ├─ selected_lr, selected_run, lr_source, DONE
+   │     ├─ robustness/ robustness_valauroc/        # Phase 2 battery
+   │     └─ phase3/ phase3_valauroc/ polypgen/      # Phase 3 evaluations
+   └─ sun_<experiment>_<model>_seed<seed>/          # submitted experiments (scripts/run_sun_*.sh)
 ```
 
-Place any non-downloadable ViT-B checkpoints under `pretrained/vit_b/` so the
-YAML configs can reference them directly. Each experiment/training-seed
-combination gets its own folder beneath `classification/`, named with the seed
-value passed to the run (e.g. `sun_baseline_seed13`). This is where the training script
-will drop model snapshots, thresholds, and TensorBoard logs by default. Use the
-`--output-dir` flag if you need to override this layout.
-
-### SUN baseline naming
-
-Baseline SUN checkpoints produced by experiments 1–4 now follow the same
-canonical naming convention as the training script (`<ModelTag>_SUNFull_s{seed}`)
-where `<ModelTag>` is the camel-cased form emitted by `_canonicalize_tag` (for
-example `SUPImNet`, `SSLImNet`, `SSLColon`).
-
-If you previously generated checkpoints with the older double-underscore stem
-(`ModelTag__SUNFull_s{seed}`), rename them to the new single-underscore form to
-keep downstream tooling (e.g. `scripts/run_exp5a.sh`) working without manual
-overrides. For files tracked in Git, use `git mv` to preserve history; otherwise
-`mv`/`rename` is sufficient. As a convenience, you can migrate an entire tree
-with:
-
-```
-find checkpoints -name '*__SUNFull_s*.pth' -print0 \
-  | xargs -0 -I{} bash -c 'new="${1/__SUNFull/_SUNFull}"; echo "Renaming $1 -> ${new}"; mv "$1" "${new}"' -- {}
-```
-
-Review the resulting layout before committing or uploading to shared storage.
+A fine-tuning run with checkpoint stem `<stem>` (for example `SSLColon_SUNFull_s47`) writes `<stem>.pth` (best
+validation-loss epoch), `<stem>_valauroc.pth` (best validation-AUROC epoch, with `--secondary-selection val_auroc`),
+`<stem>_last.pth`, the matching `*.metrics.json` files (metrics, validation thresholds and provenance), per-frame
+outputs (`<stem>_val_outputs.csv`, `<stem>_test_outputs.csv`), `config.yaml` and TensorBoard logs under `tb/`. Use
+`--output-dir` to choose another location.

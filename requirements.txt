@@ -1,11 +1,18 @@
-numpy==1.21.6
+# Direct dependencies of the revision runtime (cross-validation fine-tuning, perturbation evaluation and
+# analysis): Python 3.8, CUDA 12.1 wheels. The full pinned environment is in requirements-revision.txt.
+# Install with: pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cu121
+# requirements-submitted*.txt pin the runtime of the originally submitted experiments (PyTorch 1.9.0).
+torch==2.4.1
+torchvision==0.19.1
+timm==0.4.12
+numpy==1.24.4
+pandas==2.0.3
+scipy==1.10.1
+scikit-learn==1.0.2
 opencv-python==4.5.5.64
 Pillow==10.4.0
-scikit-learn==1.0.2
-timm==0.4.12
-torch==1.9.0+cu111
-torchvision==0.10.0+cu111
 torchmetrics==1.1.2
-tensorboard==2.14.0
-PyYAML==6.0.2
 lightning-utilities==0.11.9
+tensorboard==2.14.0
+matplotlib==3.7.5
+PyYAML==6.0.2

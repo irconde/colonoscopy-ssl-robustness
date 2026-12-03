@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "colonoscopy-ssl-robustness"
 version = "0.1.0"
-description = "Research code for Learning Robust Colonoscopy Representations via Domain-Specific Self-Supervised Pretraining"
+description = "Code for Benchmarking self-supervised pretraining for frame-level colonoscopy polyp detection under synthetic acquisition perturbations"
 readme = "README.md"
 requires-python = ">=3.8"
 license = {file = "LICENSE"}
@@ -14,18 +14,22 @@ authors = [
 ]
 classifiers = [
   "Programming Language :: Python :: 3",
-  "License :: OSI Approved :: BSD License",
+  "License :: OSI Approved :: Apache Software License",
   "Operating System :: OS Independent",
 ]
 dependencies = [
-  "numpy==1.21.6",
+  "torch==2.4.1",
+  "torchvision==0.19.1",
+  "timm==0.4.12",
+  "numpy==1.24.4",
+  "pandas==2.0.3",
+  "scipy==1.10.1",
+  "scikit-learn==1.0.2",
   "opencv-python==4.5.5.64",
   "Pillow==10.4.0",
-  "scikit-learn==1.0.2",
-  "timm==0.4.12",
-  "torch==1.9.0+cu111",
   "torchmetrics==1.1.2",
-  "torchvision==0.10.0+cu111",
+  "tensorboard==2.14.0",
+  "matplotlib==3.7.5",
   "PyYAML==6.0.2",
 ]
 

@@ -1,18 +1,5 @@
 # Outputs directory
 
-Store experiment metadata, TensorBoard runs, predictions and other
-intermediate artefacts that you want to keep separate from reusable
-checkpoints. For example:
-
-```
-outputs/
-├─ sun_baseline/
-│  ├─ tb/
-│  ├─ predictions.csv
-│  └─ notes.md
-└─ mae/
-   └─ pretrain_logs/
-```
-
-Feel free to reorganise or override destinations via command-line flags when
-running the provided scripts.
+Optional location for logs and intermediate artefacts that should stay apart from checkpoints, for example MAE
+pretraining runs (`scripts/pretrain/launch_mae.sh` writes checkpoints and TensorBoard logs to the run directory it
+is given). Nothing in this folder is versioned.
