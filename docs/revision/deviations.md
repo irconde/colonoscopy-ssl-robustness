@@ -38,3 +38,13 @@ Each entry: date, what, why. Entries are appended, never edited.
    is the PolypGen clean test pack built for the submission (polyp-db-analysis d78ed76, staged in the
    v3 pack workspace), copied byte for byte; images are read from the SSL4POLYP data folder (not
    modified).
+10. **2026-12-03, result files kept out of the public repository (history rewritten).** At the author's
+    request, the result reports and tables (`phase2_results.md`, `phase3_results.md`,
+    `docs/revision/phase2/`, `docs/revision/phase3/`, `docs/revision/figures/`) are kept in an internal
+    repository and removed from the history of branches revision/phase2 and revision/phase3 (commits after
+    the tag analysis-plan-v1, which is unchanged, as are a75726e, c860bf7 and 55de110). Commits that
+    only added results were dropped; author and commit dates are unchanged. Rewritten hashes referenced
+    in launch records: phase3-plan-v1 098eae9 -> 7c5158c (registration commit, date
+    2026-12-01T12:22:08Z unchanged), Phase 3 evaluation launch 3d8ce5b -> 8aa41ca, recipe experiment
+    launch e0ecc1c -> 1fccf65, recipe checkpoints b4dba2a -> edbe406, norm-pix checkpoints
+    4f111ad -> 764f8f4. No code, configuration or registered plan changed.

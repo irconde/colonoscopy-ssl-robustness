@@ -32,3 +32,9 @@ __pycache__/
 /data_packs/sun_cv5_*_perturb/*.csv
 # Phase 3 perturbation rows are regenerated with scripts/build_phase3_packs.sh (manifests are versioned)
 /data_packs/*_perturb3/*.csv
+# Revision results are kept internally, outside this repository
+/docs/revision/phase2_results.md
+/docs/revision/phase3_results.md
+/docs/revision/phase2/
+/docs/revision/phase3/
+/docs/revision/figures/
