@@ -7,5 +7,6 @@ model:
   # HyperKvasir corpus with the SSL4GIE arguments (norm_pix_loss, batch 128 x accum_iter 6, blr 1.5e-4,
   # lr 4.5e-4), seed 0.
   checkpoint: checkpoints/pretrained/vit_b/mae_hyperkvasir_rcp_s0.pth
+  checkpoint_sha256: 64c4c920c37432a8863396b8162d0bcd5a13ec79d74b25d969373052b88587be
   frozen: false
   ss_framework: mae
