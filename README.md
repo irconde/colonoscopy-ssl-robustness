@@ -16,6 +16,9 @@ Links to the original paper:
 ## Installation
 
 The project ships a fully pinned runtime in `requirements.txt` / `requirements-pip.txt`.
+These files pin the runtime of the originally submitted experiments. The revision experiments (cross-validation,
+perturbation evaluation and analysis) ran with Python 3.8, PyTorch 2.4.1 and CUDA 12.1, pinned in
+`requirements-revision.txt`.
 To reproduce the curated environment:
 
 1. Create and activate a fresh virtual environment (for example, `python -m venv .venv && source .venv/bin/activate`).

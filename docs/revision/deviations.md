@@ -48,3 +48,10 @@ Each entry: date, what, why. Entries are appended, never edited.
     2026-12-01T12:22:08Z unchanged), Phase 3 evaluation launch 3d8ce5b -> 8aa41ca, recipe experiment
     launch e0ecc1c -> 1fccf65, recipe checkpoints b4dba2a -> edbe406, norm-pix checkpoints
     4f111ad -> 764f8f4. No code, configuration or registered plan changed.
+11. **2026-12-03, AUROC retention computed per cell.** `scripts/secondary_outputs.py` computed AUROC
+    retention as the ratio of the mean pooled AUROC (predictions of the five folds of each repetition
+    pooled, mean over repetitions) to the mean pooled clean AUROC. It now computes the ratio of perturbed
+    to clean AUROC within each cell and averages it over the 15 cells, the unit of the primary endpoint
+    and of the corrected repeated k-fold test. Retention is a secondary, descriptive measure; no
+    registered test changes. Recall retention by polyp-coverage stratum stays pooled per repetition
+    (phase3_plan.md, section on strata), because a single cell holds few polyp recordings per stratum.

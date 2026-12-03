@@ -4,11 +4,13 @@
 Inputs: the pooled per-frame tables written by pool_cv_outputs.py and the per-cell AUROC tables of
 primary_analysis.py. Outputs (CSV under --out, figures under --figures):
   absolute_metrics.csv        positive-class recall, F1 (frozen validation threshold) and AUROC per
-                              condition, encoder and regime, pooled per repetition, mean over repetitions
+                              condition, encoder and regime, pooled per repetition, mean over repetitions;
+                              auroc_retention computed per cell (see retention_above_one.csv)
   clean_ranking.csv           clean AUROC per encoder and repetition (pooled) with ranks
   coverage_recall.csv         occlusion recall of positive frames by polyp-coverage stratum, and
                               occlusion_avoid vs occlusion recall
-  retention_above_one.csv     conditions with perturbed AUROC above clean AUROC, per regime
+  retention_above_one.csv     conditions with AUROC retention above 1.0, per regime; retention is
+                              perturbed / clean AUROC of the same cell, averaged over the 15 cells
   effective_robustness.csv    per-encoder offset from a common linear fit of perturbed vs clean AUROC
   figures/effective_robustness_<regime>.png
 """
@@ -60,8 +62,16 @@ def main() -> int:
                     cov_rows.append({"regime": regime, "model": m, "rep": r, "kind": kind, "coverage": str(stratum), "n": len(sub), "recall": float((sub["pred"] == 1).mean())})
     absolute = pd.DataFrame(abs_rows)
     mean_abs = absolute.groupby(["regime", "model", "condition"], as_index=False)[["recall", "f1", "auroc"]].mean()
-    clean = mean_abs[mean_abs["condition"] == "clean"].set_index(["regime", "model"])["auroc"]
-    mean_abs["auroc_retention"] = [row.auroc / clean[(row.regime, row.model)] for row in mean_abs.itertuples()]
+    # AUROC retention per cell (perturbed / clean AUROC of the same cell), then mean over the 15 cells
+    ret_rows = []
+    for regime in ("geo", "full"):
+        label = "primary" if regime == "geo" else "secondary_full"
+        cells = pd.read_csv(args.analysis / f"{label}_cell_auroc.csv")
+        conds = [c for c in cells.columns if c not in ("model", "rep", "fold", "ALL-perturbed")]
+        for c in conds:
+            per_cell = cells.assign(ret=cells[c] / cells["clean"]).groupby("model")["ret"].mean()
+            ret_rows += [{"regime": regime, "model": m, "condition": c, "auroc_retention": v} for m, v in per_cell.items()]
+    mean_abs = mean_abs.merge(pd.DataFrame(ret_rows), on=["regime", "model", "condition"], how="left")
     mean_abs.to_csv(args.analysis / "absolute_metrics.csv", index=False)
 
     ranking = absolute[absolute["condition"] == "clean"][["regime", "model", "rep", "auroc"]].copy()
