@@ -35,7 +35,7 @@ SSL4GIE (CC BY-NC 4.0), and the SSL4GIE-recipe pretraining runs reuse the argume
 
 | Branch | Content |
 |---|---|
-| `main` | Code as of the original submission (single SUN split, three training seeds). |
+| `main` | Current code: the revision (same as `revision/phase3`). The state before the revision is tagged `v1-submission` (single SUN split, three training seeds). |
 | `revision/phase2` | Revision, cross-validation study: MAE pretraining runs, recording-grouped 5-fold cross-validation repeated over 3 partitions, robustness battery, primary and secondary analyses. |
 | `revision/phase3` | Revision, extended study (contains `revision/phase2`): extended perturbation battery, alternative occluders, PolypGen external test, SSL4GIE-recipe pretraining, Reviewer 1 supplementary material, near-duplicate check, inference benchmark. |
 
