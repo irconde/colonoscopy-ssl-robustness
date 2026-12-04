@@ -10,6 +10,10 @@ readme = "README.md"
 requires-python = ">=3.8"
 license = {file = "LICENSE"}
 authors = [
+  {name = "Vincent Yip"},
+  {name = "Ahmed Abuhalimeh"},
+  {name = "Celso Campos"},
+  {name = "Florentino Fdez-Riverola"},
   {name = "Ivan Rodriguez-Conde"},
 ]
 classifiers = [

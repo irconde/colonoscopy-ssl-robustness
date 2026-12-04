@@ -1,9 +1,24 @@
 Official code repository for the paper entitled "Benchmarking self-supervised pretraining for frame-level colonoscopy polyp detection under synthetic acquisition perturbations"
 
-Repository authors:
-- Vincent Yip, PhD student at the Department of Computer Science at University of Arkansas at Little Rock ([vxyip@ualr.edu](mailto:vxyip@ualr.edu))
-- Florentino Fdez-Riverola, full professor at the Department of Computer Science at University of Vigo ([riverola@uvigo.gal](mailto:riverola@uvigo.gal))
-- Ivan Rodriguez-Conde, associate professor at the Department of Computer Science at University of Vigo ([ivarodriguez@uvigo.gal](mailto:ivarodriguez@uvigo.gal))
+Authors:
+- Vincent Yip<sup>1</sup>
+- Ahmed Abuhalimeh<sup>1</sup>
+- Celso Campos<sup>2</sup>
+- Florentino Fdez-Riverola<sup>2,3</sup>
+- Ivan Rodriguez-Conde<sup>2</sup>
+
+1. University of Arkansas at Little Rock, Department of Computer Science, Little Rock, AR, USA
+2. Universidade de Vigo, Department of Computer Science, ESEI – Escola Superior de Enxeñería Informática, Ourense, Spain
+3. SING Research Group, Galicia Sur Health Research Institute (IIS Galicia Sur), SERGAS-UVIGO, Vigo, Spain
+
+## Citation
+
+The paper is under review. Until it is published, please cite it as:
+
+```
+Yip V, Abuhalimeh A, Campos C, Fdez-Riverola F, Rodriguez-Conde I. Benchmarking self-supervised pretraining for
+frame-level colonoscopy polyp detection under synthetic acquisition perturbations. Manuscript under review; 2026.
+```
 
 ## Code origin
 
