@@ -267,10 +267,6 @@ by a CC BY-NC 4.0 license.
 
 This repository is released under the Apache 2.0 license as found in the [LICENSE](LICENSE) file. Please however note that when using MAE, code from the [MAE](https://github.com/facebookresearch/mae) repository is used, which is released under a CC BY-NC 4.0 license, and any results from such runs are therefore covered by a CC BY-NC 4.0 license.
 
-## Commercial use
-
-We allow commercial use of this work, as permitted by the [LICENSE](LICENSE). However, where possible, please inform us of this use for the facilitation of our impact case studies.
-
 ## Acknowledgements
 
 This work makes use of:
