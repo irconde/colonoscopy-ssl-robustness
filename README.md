@@ -5,13 +5,16 @@ Repository authors:
 - Florentino Fdez-Riverola, full professor at the Department of Computer Science at University of Vigo ([riverola@uvigo.gal](mailto:riverola@uvigo.gal))
 - Ivan Rodriguez-Conde, associate professor at the Department of Computer Science at University of Vigo ([ivarodriguez@uvigo.gal](mailto:ivarodriguez@uvigo.gal))
 
-This work is based on the study: "A Study on Self-Supervised Pretraining for Vision Problems in Gastrointestinal Endoscopy"
+## Code origin
 
-Original authors: [Edward Sanderson](https://scholar.google.com/citations?user=ea4c7r0AAAAJ&hl=en&oi=ao) and [Bogdan J. Matuszewski](https://scholar.google.co.uk/citations?user=QlUO_oAAAAAJ&hl=en)
-
-Links to the original paper:
-+ [IEEE Access (open access)](https://ieeexplore.ieee.org/document/10478725)
-+ [arXiv](https://arxiv.org/abs/2401.06278)
+The fine-tuning and evaluation code started from [SSL4GIE](https://github.com/ESandML/SSL4GIE), the code release of
+E. Sanderson and B. J. Matuszewski, "A Study on Self-Supervised Pretraining for Vision Problems in Gastrointestinal
+Endoscopy" ([IEEE Access, 2024](https://ieeexplore.ieee.org/document/10478725); [arXiv](https://arxiv.org/abs/2401.06278)),
+distributed under the Apache License 2.0. Under `src/colonoscopy_ssl_robustness/`, the model wrappers
+(`models/models.py`), the DPT decoder (`models/DPT_decoder.py`, unchanged), the copy of the MAE code in `models/mae/`
+and the initial versions of `classification/train_classification.py` and `classification/eval_classification.py`
+derive from that release; all except the DPT decoder have been modified for this study. The SSL-Colon-SSL4GIE encoder is the HyperKvasir MAE checkpoint released with
+SSL4GIE (CC BY-NC 4.0), and the SSL4GIE-recipe pretraining runs reuse the arguments stored in that checkpoint.
 
 ## Branches, plans and results
 
@@ -260,8 +263,6 @@ directory. Please note that, when using MAE, code from the [MAE](https://github.
 repository is used, which is released under a CC BY-NC 4.0 license; any results from such runs are therefore covered
 by a CC BY-NC 4.0 license.
 
-Pretrained weights produced by our experiments are available [here](https://drive.google.com/drive/folders/151BWqsjTV4PuGFxS20L0TpmUQ4DhhpU4?usp=sharing) (released under a CC BY-NC-SA 4.0 license).
-
 ## License
 
 This repository is released under the Apache 2.0 license as found in the [LICENSE](LICENSE) file. Please however note that when using MAE, code from the [MAE](https://github.com/facebookresearch/mae) repository is used, which is released under a CC BY-NC 4.0 license, and any results from such runs are therefore covered by a CC BY-NC 4.0 license.
@@ -276,4 +277,4 @@ This work makes use of:
 + The [Hyperkvasir-unlabelled](https://datasets.simula.no/hyper-kvasir/) dataset.
 + The SUN colonoscopy video database and the PolypGen dataset.
 + The [MAE](https://github.com/facebookresearch/mae) codebase. In addition to using this codebase for pretraining, as well as the weights provided, we also include the [MAE](https://github.com/facebookresearch/mae) repository in `src/colonoscopy_ssl_robustness/models/mae/`, with modifications made for version compatibility.
-+ The SSL4GIE HyperKvasir MAE encoder released by Sanderson and Matuszewski.
++ The [SSL4GIE](https://github.com/ESandML/SSL4GIE) code and HyperKvasir MAE encoder of Sanderson and Matuszewski (see Code origin).
