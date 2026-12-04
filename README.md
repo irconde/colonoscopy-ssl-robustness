@@ -212,8 +212,6 @@ No model is fine-tuned again in this phase except the four recipe encoders.
 
 | File | Content |
 |---|---|
-| `v2_test_weights.md` | Which weights and thresholds produced the submitted SUN test results. |
-| `regression_p5.md` | Regression check of the revision code against the submitted runs. |
 | `sun_patient_overlap.md` | Recordings shared between SUN cases and the consequence for the splits. |
 | `mae_runs.md` | Arguments, corpora, checkpoints and reproduction check of the MAE pretraining runs. |
 | `sup_in1k_weights.md` | Source and conversion of the SUP-IN1k weights. |
@@ -241,7 +239,7 @@ python scripts/sun_robustness_report.py --runs-root results/reporting_inputs/sun
 Thresholds are computed on the validation split (F1-optimal primary, Youden sensitivity) and frozen for the test
 split and every perturbation. The current code evaluates the test split with the reloaded best validation-loss
 weights; the submitted SUN Baseline and Domain-SSL test results used the last-epoch weights, so this code does not
-reproduce them exactly (`docs/revision/v2_test_weights.md`).
+reproduce them exactly.
 
 ## Command-line reference
 

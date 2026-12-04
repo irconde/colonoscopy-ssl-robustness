@@ -62,3 +62,9 @@ Each entry: date, what, why. Entries are appended, never edited.
     2026-12-03 (entry 10). The plan is therefore a plan specified in advance, not a public pre-registration;
     the words "registered" in `phase3_plan.md` refer to the local commit and tag. `analysis_plan.md`
     (tag analysis-plan-v1) was pushed before the cross-validation runs were launched.
+13. **2026-12-04, audit notes kept out of the public repository.** At the author's request,
+    `v2_test_weights.md` (weights and thresholds behind the submitted SUN test results) and
+    `regression_p5.md` (regression check of the revision code against the submitted runs, cited in
+    section 6 of `analysis_plan.md`) are removed from the current tree because they contain metric tables.
+    They remain in the history of branches revision/phase2 and revision/phase3 and in the internal
+    repository. No code, configuration or registered plan changes.
