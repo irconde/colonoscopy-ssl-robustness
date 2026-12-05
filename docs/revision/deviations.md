@@ -68,3 +68,10 @@ Each entry: date, what, why. Entries are appended, never edited.
     section 6 of `analysis_plan.md`) are removed from the current tree because they contain metric tables.
     They remain in the history of branches revision/phase2 and revision/phase3 and in the internal
     repository. No code, configuration or registered plan changes.
+14. **2026-12-05, decomposition decision rule reported as secondary.** Section 5 of `phase3_plan.md`
+    labels the decision rule of the sequential AUROC decomposition (context-driven, target-driven, or
+    mixed or inconclusive) as confirmatory "on outputs already produced". The rule was written after the
+    Phase 2 `occlusion` and `occlusion_avoid` outputs existed and after their descriptive coverage and
+    false-positive summaries were known, so the manuscript and Additional file 1 report it as a
+    pre-specified secondary analysis. The computation and its result (every encoder mixed or
+    inconclusive) are unchanged. No code, configuration or registered plan changes.
