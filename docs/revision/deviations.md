@@ -75,3 +75,11 @@ Each entry: date, what, why. Entries are appended, never edited.
     false-positive summaries were known, so the manuscript and Additional file 1 report it as a
     pre-specified secondary analysis. The computation and its result (every encoder mixed or
     inconclusive) are unchanged. No code, configuration or registered plan changes.
+15. **2026-12-05, absolute metrics per family (section 8 of `phase3_plan.md`).** The plan lists absolute
+    AUROC, positive-class recall and F1 at the frozen threshold per condition. The manuscript and
+    Additional file 1 report them per family, averaged over the conditions of the family, as the mean
+    over the 15 cells, consistent with the clean results. `phase3_analysis.py` pools the predictions of
+    the five folds of each repetition before computing AUROC, which mixes the score scales of five
+    models and gives lower values (by up to 0.167). Recall is identical under both definitions.
+    Per-condition values are available from the authors. No code, configuration or registered plan
+    changes.
