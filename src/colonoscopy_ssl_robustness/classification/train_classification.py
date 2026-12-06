@@ -47,6 +47,7 @@ from colonoscopy_ssl_robustness.classification.analysis.frame_outputs import FRA
 from colonoscopy_ssl_robustness.classification.finetune import (
     collect_finetune_param_groups,
     configure_finetune_parameters,
+    layer_decay_param_groups,
     normalise_finetune_mode,
 )
 from colonoscopy_ssl_robustness.classification.metrics import performance, thresholds
@@ -2207,6 +2208,15 @@ def _build_run_metadata(
             "best_epoch": getattr(args, "secondary_best_epoch", None),
             "val_auroc": getattr(args, "secondary_best_auroc", None),
         }
+    if getattr(args, "layer_decay", None) or getattr(args, "drop_path", 0.0) or (
+        getattr(args, "input_norm", "imagenet") != "imagenet"
+    ):
+        run_block["protocol_options"] = {
+            "layer_decay": getattr(args, "layer_decay", None),
+            "drop_path": float(getattr(args, "drop_path", 0.0) or 0.0),
+            "input_norm": str(getattr(args, "input_norm", "imagenet")),
+            "save_optimizer_state": bool(getattr(args, "save_optimizer_state", True)),
+        }
     lr_value = getattr(args, "lr", None)
     if lr_value is not None:
         run_block["lr"] = float(lr_value)
@@ -4323,6 +4333,11 @@ def apply_experiment_config(
         raise ValueError(f"Unsupported augmentation policy '{args.augmentation_policy}'.")
     args.lr = float(experiment_cfg.get("lr", args.lr))  # YAML 1.1 reads "1e-4" as a string
     args.weight_decay = experiment_cfg.get("weight_decay", getattr(args, "weight_decay", 0.05))
+    # Fine-tuning protocol options of the sensitivity analysis (deviation 17). Defaults = primary protocol.
+    layer_decay_value = experiment_cfg.get("layer_decay")
+    args.layer_decay = float(layer_decay_value) if layer_decay_value not in (None, "", "none") else None
+    args.drop_path = float(experiment_cfg.get("drop_path", 0.0) or 0.0)
+    args.save_optimizer_state = bool(experiment_cfg.get("save_optimizer_state", True))
     args.batch_size = experiment_cfg.get("batch_size", args.batch_size)
     args.epochs = experiment_cfg.get("epochs", args.epochs)
     config_seed = _as_int(experiment_cfg.get("seed"))
@@ -4426,6 +4441,7 @@ def apply_experiment_config(
     args.ckpt = selected_model.get("checkpoint", args.ckpt)
     args.ckpt_sha256 = selected_model.get("checkpoint_sha256")
     args.frozen = selected_model.get("frozen", args.frozen)
+    args.input_norm = str(selected_model.get("input_norm", "imagenet") or "imagenet")
     tf32_cfg = experiment_cfg.get("tf32") or {}
     args.tf32_matmul = bool(tf32_cfg.get("matmul", getattr(args, "tf32_matmul", True)))
     args.tf32_cudnn = bool(tf32_cfg.get("cudnn", getattr(args, "tf32_cudnn", True)))
@@ -5837,6 +5853,13 @@ def build(args, rank, device: torch.device, distributed: bool):
         model = utils.get_ImageNet_or_random_ViT(
             True, n_class, args.frozen, None, ImageNet_weights=False
         )
+    from colonoscopy_ssl_robustness.models.models import configure_finetune_extras
+
+    configure_finetune_extras(
+        model,
+        drop_path=float(getattr(args, "drop_path", 0.0) or 0.0),
+        input_norm=str(getattr(args, "input_norm", "imagenet") or "imagenet"),
+    )
     stem = getattr(args, "run_stem", None)
     if not stem:
         layout = _resolve_run_layout(args)
@@ -5937,6 +5960,13 @@ def build(args, rank, device: torch.device, distributed: bool):
     optimizer_param_groups: list[Dict[str, Any]] = []
     head_params = finetune_param_groups.get("head", [])
     backbone_params = finetune_param_groups.get("backbone", [])
+    if getattr(args, "layer_decay", None):
+        if schedule_runtime is not None and schedule_runtime.is_active():
+            raise ValueError("layer_decay cannot be combined with a staged fine-tune schedule")
+        optimizer_param_groups = layer_decay_param_groups(
+            _unwrap_model(model), float(args.lr), float(args.layer_decay)
+        )
+        head_params, backbone_params = [], []
     if head_params:
         optimizer_param_groups.append(
             {"params": head_params, "lr": args.lr, "name": "head"}
@@ -5945,7 +5975,7 @@ def build(args, rank, device: torch.device, distributed: bool):
         optimizer_param_groups.append(
             {"params": backbone_params, "lr": args.lr, "name": "backbone"}
         )
-    if not optimizer_param_groups:
+    if not optimizer_param_groups and not getattr(args, "layer_decay", None):
         optimizer_param_groups.append(
             {"params": list(model.parameters()), "lr": args.lr, "name": "head"}
         )
@@ -6160,6 +6190,11 @@ def build(args, rank, device: torch.device, distributed: bool):
     scaler = torch.cuda.amp.GradScaler(enabled=use_amp)
     scheduler = create_scheduler(optimizer, args)
     if best_val_perf is not None:
+        if main_dict.get("optimizer_state_dict") is None:
+            raise RuntimeError(
+                "Checkpoint was saved without optimizer state (save_optimizer_state: false) and cannot be "
+                "resumed; delete the run directory and train it again."
+            )
         optimizer.load_state_dict(main_dict["optimizer_state_dict"])
         scaler.load_state_dict(main_dict["scaler_state_dict"])
         if scheduler is not None and "scheduler_state_dict" in main_dict:
@@ -7259,7 +7294,9 @@ def train(rank, args):
                 payload = {
                     "epoch": epoch,
                     "model_state_dict": model_to_save.state_dict(),
-                    "optimizer_state_dict": optimizer.state_dict(),
+                    "optimizer_state_dict": optimizer.state_dict()
+                    if getattr(args, "save_optimizer_state", True)
+                    else None,
                     "scaler_state_dict": scaler.state_dict(),
                     "loss": loss,
                     "val_perf": float(monitor_value),
@@ -7893,7 +7930,9 @@ def train(rank, args):
         last_payload: Dict[str, Any] = {
             "epoch": int(last_epoch),
             "model_state_dict": _unwrap_model(model).state_dict(),
-            "optimizer_state_dict": optimizer.state_dict(),
+            "optimizer_state_dict": optimizer.state_dict()
+            if getattr(args, "save_optimizer_state", True)
+            else None,
             "scaler_state_dict": scaler.state_dict(),
             "loss": float(last_loss) if last_loss is not None else None,
             "val_perf": float(last_monitor_value)

@@ -93,3 +93,16 @@ Each entry: date, what, why. Entries are appended, never edited.
     `scripts/recipe_analysis.py`). The plan gave 13 bootstrap clusters; the code used 24 (six centres and 18
     negative sequences). PolypGen frames were also part of the near-duplicate check (`scripts/dataset_overlap.py`)
     and of its calibration; Additional file 1 reports that check for SUN only. No registered plan changes.
+17. **2026-12-06, fine-tuning protocol sensitivity analysis (post hoc, requested in review).** A review
+    comment questioned the shared fine-tuning protocol: no layer-wise learning-rate decay, drop path,
+    mixup or CutMix, a candidate learning-rate grid whose lowest value was selected in most cells for
+    several encoders, checkpoints selected during the warmup, and ImageNet input statistics for the AugReg
+    supervised weights, which were trained with mean and standard deviation 0.5. A sensitivity analysis of
+    the primary contrasts was specified in `sensitivity_protocol.md` after all results were known and
+    committed before it was launched: arm S-a extends the grid to 1e-4 and 5e-5 under the primary
+    protocol, and arm S-b uses layer-wise decay 0.65, drop path 0.1 and the AugReg input statistics for
+    SUP-IN1k. Code: optional `layer_decay`, `drop_path`, `save_optimizer_state` and model `input_norm`
+    settings whose defaults reproduce the primary protocol, model config `sup_in1k_n05`, the launcher
+    `scripts/run_sensitivity_protocol.sh` and `scripts/sensitivity_protocol_analysis.py`; the generated
+    experiment configurations list the new model key. No registered plan changes.
+

@@ -32,6 +32,9 @@ MODELS = [
     "ssl_colon_rcp_s1",
     "ssl_imnet_99k_rcp_s0",
     "ssl_imnet_99k_rcp_s1",
+    # Fine-tuning protocol sensitivity analysis (docs/revision/sensitivity_protocol.md, deviation 17):
+    # SUP-IN1k with the input statistics of its AugReg pretraining.
+    "sup_in1k_n05",
 ]
 
 

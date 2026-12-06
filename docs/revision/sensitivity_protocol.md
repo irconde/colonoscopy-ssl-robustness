@@ -1,0 +1,73 @@
+# Fine-tuning protocol sensitivity analysis (deviation 17)
+
+Status: post hoc. Written on 2026-12-06, after all primary, secondary and Phase 3 results were known,
+in response to a review comment, and committed before any run of this analysis was launched. It does
+not replace or modify `analysis_plan.md` or `phase3_plan.md`. The primary analysis remains the one
+reported as primary.
+
+## Motivation
+
+The comment raised four points about the shared fine-tuning protocol: (1) no layer-wise learning-rate
+decay, drop path, mixup or CutMix, unlike the MAE fine-tuning recipe; (2) the candidate learning rates
+{2.5e-4, 5e-4, 1e-3} are truncated, because the lowest rate was selected in most cells for several
+encoders (Additional file 1, learning-rate selection table); (3) the selected checkpoint sometimes comes
+from the warmup epochs; (4) the AugReg supervised weights were trained with inputs normalized by mean
+and standard deviation 0.5, while the pipeline normalizes every encoder with the ImageNet statistics.
+Point (3) is already covered by the pre-specified best-validation-AUROC checkpoint. This analysis
+addresses points (1), (2) and (4) for the primary contrasts.
+
+## Design
+
+Regime geo, the 15 cells (3 partitions x 5 test folds) and training seeds of the primary grid. Encoders
+of the primary contrasts only: SUP-IN1k, SSL-ImNet-99k s0 and s1, SSL-Colon s0 and s1.
+
+Arm S-a, grid extension. The primary protocol with two more candidate rates, 1e-4 and 5e-5. Selection by
+the lowest validation loss among the five rates, ties to the smaller rate (`scripts/best_val_loss.py`).
+The three primary candidate runs are reused. SUP-IN1k, SSL-ImNet-99k s0 and SSL-Colon s0 select their own
+rate; each s1 run uses the rate selected for the s0 run of its corpus in the same cell, as in the primary
+grid. Where the selected run is the primary selected run, the primary evaluations are reused.
+
+Arm S-b, standard protocol. Layer-wise learning-rate decay 0.65 (rate of layer l = base rate x
+0.65^(13 - l), with the patch embedding, class token and position embedding as layer 0, block i as layer
+i + 1, and the final norm and head at the base rate), drop path 0.1 (stochastic depth, rising linearly
+over the 12 blocks), and, for SUP-IN1k only, inputs mapped exactly to the statistics of its AugReg
+pretraining, (x - 0.5) / 0.5 (model key `sup_in1k_n05`). Candidate base rates 1e-4, 2.5e-4 and 5e-4,
+selection and rate reuse as in S-a. Weight decay (0.05 on every parameter), optimizer, schedule, batch
+size, early stopping, checkpoint selection, thresholds and augmentation are as in the primary protocol.
+
+Not changed in either arm: mixup, CutMix, label smoothing, RandAugment and random erasing stay off.
+CutMix pastes image regions and random erasing blanks them, which overlaps the occlusion perturbations
+that the geo regime keeps out of training. Mixup and CutMix also assign area-weighted labels, which do
+not describe whether a frame contains a polyp.
+
+Boundary rule, applied once per arm after all cells are finished: if a self-selecting encoder selects
+the lowest or the highest candidate rate in at least 10 of the 15 cells, one further rate beyond that
+end (S-a: 2.5e-5; S-b: 5e-5 below or 1e-3 above) is trained for that encoder in every cell and the
+selection is repeated. The rule and its outcome are reported.
+
+Evaluation: the Phase 2 and Phase 3 SUN perturbation packs of each cell, with the weights of the lowest
+validation loss (frozen validation threshold) and, as in the primary analysis, of the highest
+validation AUROC.
+
+## Analysis
+
+`scripts/sensitivity_protocol_analysis.py`, for each arm and both checkpoints: the domain contrasts
+SSL-Colon versus SSL-ImNet-99k and SSL-Colon versus SUP-IN1k for every pairing of pretraining runs, with
+the tests of the primary analysis (corrected repeated k-fold t-test and two one-sided tests at a margin of
+0.02 AUROC, Holm correction over the 4 occlusion and blur tests and over the 8 extended-family tests of
+each run combination, an outcome claimed only when every pairing reaches it). The script also recomputes
+the primary grid with the same code as a reference. Selected rates and epochs are reported per encoder.
+
+Reporting rule: every arm is reported in Additional file 1, whatever its outcome. The conclusions are
+called robust to the fine-tuning protocol if, in every arm and for both checkpoints, (i) no pairing shows
+significantly less degradation for SSL-Colon than for its control after Holm correction, and (ii) the
+claimed outcome of each primary contrast (occlusion and blur, both controls) is unchanged. Any change of
+claimed outcome is stated in the Results text of the article, not only in Additional file 1.
+
+## Execution
+
+`scripts/run_sensitivity_protocol.sh` (ARM=sa or ARM=sb, two workers, one per GPU); outputs under
+`checkpoints/classification/cv_sensitivity/<arm>/`. Candidate checkpoints are saved without optimizer
+state (`save_optimizer_state: false`) and runs are never resumed. The code options default to the
+primary protocol (`layer_decay` unset, `drop_path` 0, `input_norm` imagenet), so primary runs are
+unaffected.

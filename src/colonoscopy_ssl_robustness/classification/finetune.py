@@ -124,3 +124,36 @@ def collect_finetune_param_groups(model: nn.Module) -> dict[str, list[nn.Paramet
         backbone_params = []
 
     return {"head": head_params, "backbone": backbone_params}
+
+
+def layer_decay_param_groups(model: nn.Module, base_lr: float, layer_decay: float) -> list[dict]:
+    """Layer-wise learning-rate decay groups for a ViT (BEiT/MAE convention, deviation 17).
+
+    Layer ids: patch embedding, class token and position embedding 0, block i i + 1, everything
+    after the blocks (final norm, head) depth + 1. The rate of layer l is
+    base_lr * layer_decay ** (depth + 1 - l). Weight decay is left to the optimizer default, so it
+    stays as in the primary protocol (applied to every parameter). Groups are ordered from the top
+    layer down, so param_groups[0] carries the nominal rate (logged as "lr").
+    """
+
+    blocks = getattr(model, "blocks", None)
+    if blocks is None:
+        raise ValueError("layer decay needs a model with transformer blocks")
+    depth = len(blocks)
+    top = depth + 1
+
+    def layer_id(name: str) -> int:
+        if name in ("cls_token", "pos_embed", "dist_token") or name.startswith("patch_embed"):
+            return 0
+        if name.startswith("blocks."):
+            return int(name.split(".")[1]) + 1
+        return top
+
+    groups: dict[int, list[nn.Parameter]] = {}
+    for name, param in model.named_parameters():
+        groups.setdefault(layer_id(name), []).append(param)
+    out = []
+    for lid in sorted(groups, reverse=True):
+        scale = float(layer_decay) ** (top - lid)
+        out.append({"params": groups[lid], "lr": float(base_lr) * scale, "lr_scale": scale, "name": f"layer{lid:02d}"})
+    return out

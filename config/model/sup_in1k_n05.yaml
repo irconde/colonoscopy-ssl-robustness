@@ -1,0 +1,13 @@
+model:
+  key: sup_in1k_n05
+  name: SUP-IN1k (AugReg input statistics)
+  arch: vit_b
+  pretraining: ImageNet1k_class
+  # Same weights as sup_in1k. The model maps the pipeline's ImageNet-normalized inputs to
+  # (x - 0.5) / 0.5, the normalization the AugReg weights were trained with (timm pretrained_cfg
+  # mean = std = 0.5). Used only by the fine-tuning protocol sensitivity analysis
+  # (docs/revision/sensitivity_protocol.md, deviation 17).
+  checkpoint: checkpoints/pretrained/vit_b/sup_in1k_augreg.pth
+  checkpoint_sha256: acc5f0c28dc78589887c02ff3515bb5f621b815aa21099be3c3a8b720aa72400
+  input_norm: half
+  frozen: false

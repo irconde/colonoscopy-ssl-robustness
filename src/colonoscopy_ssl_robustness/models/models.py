@@ -268,3 +268,64 @@ def resolve_sup_imnet_weights(path, expected_sha256=SUP_IMNET_SHA256) -> str:
                 f"SUP-imnet weights at '{weights}' have SHA-256 {digest}, expected {expected_sha256}."
             )
     return str(weights)
+
+
+# ------------------------------------------------------------------------------------------------
+# Fine-tuning protocol options of the reviewer-requested sensitivity analysis (deviation 17,
+# docs/revision/sensitivity_protocol.md). With the defaults (drop_path 0, input_norm "imagenet") the
+# model is unchanged, so every primary run is reproduced exactly.
+
+IMAGENET_MEAN = (0.485, 0.456, 0.406)
+IMAGENET_STD = (0.229, 0.224, 0.225)
+INPUT_NORMS = {"imagenet": (IMAGENET_MEAN, IMAGENET_STD), "half": ((0.5, 0.5, 0.5), (0.5, 0.5, 0.5))}
+
+
+def _drop_path_module(rate: float) -> nn.Module:
+    if rate <= 0.0:
+        return nn.Identity()
+    try:
+        from timm.models.layers import DropPath
+    except ImportError:  # newer timm
+        from timm.layers import DropPath  # type: ignore
+    return DropPath(rate)
+
+
+def configure_finetune_extras(model: nn.Module, drop_path: float = 0.0, input_norm: str = "imagenet") -> nn.Module:
+    """Apply stochastic depth and input statistics to a ViT encoder built by this module.
+
+    drop_path: maximum stochastic-depth rate, increasing linearly over the blocks as in timm/MAE
+        (block i gets drop_path * i / (depth - 1)). Active in train mode only.
+    input_norm: statistics the encoder was pretrained with. The data pipeline always normalizes with
+        the ImageNet mean and standard deviation; for "half" a forward pre-hook maps those inputs
+        exactly to (x - 0.5) / 0.5, the normalization of the AugReg weights. The mapping has no
+        parameters and does not change the state dict.
+    """
+
+    blocks = list(getattr(model, "blocks", []))
+    if drop_path > 0.0:
+        if not blocks:
+            raise ValueError("drop_path needs a model with transformer blocks")
+        rates = torch.linspace(0, float(drop_path), len(blocks)).tolist()
+        for block, rate in zip(blocks, rates):
+            if not hasattr(block, "drop_path"):
+                raise ValueError("transformer block has no drop_path attribute")
+            block.drop_path = _drop_path_module(rate)
+    model.finetune_drop_path = float(drop_path)
+
+    if input_norm not in INPUT_NORMS:
+        raise ValueError(f"Unsupported input_norm '{input_norm}'; use one of {sorted(INPUT_NORMS)}")
+    model.finetune_input_norm = input_norm
+    if input_norm != "imagenet":
+        mean, std = INPUT_NORMS[input_norm]
+        # x_imagenet = (x01 - m_in) / s_in  ->  (x01 - m) / s = x_imagenet * s_in / s + (m_in - m) / s
+        scale = torch.tensor([si / s for si, s in zip(IMAGENET_STD, std)]).view(1, 3, 1, 1)
+        shift = torch.tensor([(mi - m) / s for mi, m, s in zip(IMAGENET_MEAN, mean, std)]).view(1, 3, 1, 1)
+        model.register_buffer("input_renorm_scale", scale, persistent=False)
+        model.register_buffer("input_renorm_shift", shift, persistent=False)
+
+        def _renormalize(module, inputs):
+            x = inputs[0]
+            return (x * module.input_renorm_scale.to(x.dtype) + module.input_renorm_shift.to(x.dtype),) + tuple(inputs[1:])
+
+        model.register_forward_pre_hook(_renormalize)
+    return model
