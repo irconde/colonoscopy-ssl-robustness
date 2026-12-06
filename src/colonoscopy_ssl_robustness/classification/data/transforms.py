@@ -153,7 +153,30 @@ def _box_region(spec: str, width: int, height: int) -> tuple[int, int, int, int]
     return max(0, x0), max(0, y0), min(width - 1, x1), min(height - 1, y1)
 
 
-def _fill_stored_box(img: Image.Image, spec: str, fill: str, row: Mapping[str, object]) -> Image.Image:
+def load_viewport_mask(path):
+    """Boolean HxW array of viewport pixels to set to 0 (opt-in, ``--viewport-mask``) and its SHA-256."""
+
+    import numpy as np
+
+    with open(path, "rb") as handle:
+        digest = hashlib.sha256(handle.read()).hexdigest()
+    mask = np.load(str(path))
+    if mask.dtype != bool or mask.ndim != 2:
+        raise ValueError(f"viewport mask {path} must be a 2-D boolean array")
+    return mask, digest
+
+
+def apply_viewport_mask(img: Image.Image, mask) -> Image.Image:
+    import numpy as np
+
+    arr = np.array(img, dtype=np.uint8)
+    if arr.shape[:2] != mask.shape:
+        raise ValueError(f"viewport mask shape {mask.shape} does not match image {arr.shape[:2]}")
+    arr[mask] = 0
+    return Image.fromarray(arr, mode="RGB")
+
+
+def _fill_stored_box(img: Image.Image, spec: str, fill: str, row: Mapping[str, object], viewport_mask=None) -> Image.Image:
     """Fill the stored rectangle with the frame mean (``mean``) or a crop of a donor frame (``mucosa``)."""
 
     import numpy as np
@@ -173,6 +196,8 @@ def _fill_stored_box(img: Image.Image, spec: str, fill: str, row: Mapping[str, o
         dx, dy = (int(v) for v in str(row["fill_box"]).partition("@")[0].split(","))
         with Image.open(source) as donor_img:
             donor = T.Resize(result.size[::-1])(donor_img.convert("RGB"))
+        if viewport_mask is not None:
+            donor = apply_viewport_mask(donor, viewport_mask)
         patch = donor.crop((dx, dy, dx + w, dy + h))
         if patch.size != (w, h):
             raise ValueError(f"donor crop out of range for {row.get('frame_id')}")
@@ -258,8 +283,9 @@ def _row_hmac_seed(row: Mapping[str, object], key: bytes) -> int:
 class PerRowPerturbations:
     """Apply deterministic perturbations based on metadata annotations."""
 
-    def __init__(self, key: bytes = DEFAULT_HMAC_KEY) -> None:
+    def __init__(self, key: bytes = DEFAULT_HMAC_KEY, viewport_mask=None) -> None:
         self.key = key
+        self.viewport_mask = viewport_mask
 
     def __call__(self, img: Image.Image, row: Mapping[str, object] | None) -> Image.Image:
         if not row:
@@ -280,7 +306,7 @@ class PerRowPerturbations:
             return _apply_motion(img, int(float(row["motion_length"])), float(row["motion_angle"]))
         if variant_lower.startswith("occfill_"):
             fill = variant_lower.split("_")[1]
-            return _fill_stored_box(img, str(row["occlusion_box"]), fill, row)
+            return _fill_stored_box(img, str(row["occlusion_box"]), fill, row, self.viewport_mask)
         if variant_lower.startswith("blur"):
             sigma = row.get("blur_sigma")
             sigma_val = float(sigma) if sigma not in (None, "", -1, "-1", "-1.0") else None
@@ -345,6 +371,9 @@ class ClassificationTransforms:
     enable_perturbations: bool = False
     hmac_key: bytes = DEFAULT_HMAC_KEY
     augmentation_policy: str = "full"
+    # Opt-in (deviation 19): path to a boolean image_size x image_size .npy; its pixels are set to 0
+    # right after the resize, before training augmentation and before any test perturbation.
+    viewport_mask: Optional[str] = None
 
     def __post_init__(self) -> None:
         stage = self.stage.lower()
@@ -358,13 +387,23 @@ class ClassificationTransforms:
         if self.enable_augmentations is None:
             self.enable_augmentations = self.stage == "train"
         self._pre_tensor = self._build_pre_tensor()
+        self._mask = None
+        self.viewport_mask_sha256: Optional[str] = None
+        if self.viewport_mask:
+            self._mask, self.viewport_mask_sha256 = load_viewport_mask(self.viewport_mask)
+            if self._mask.shape != (self.image_size, self.image_size):
+                raise ValueError("viewport mask must be image_size x image_size")
+            self._resize = self._pre_tensor.transforms[0]
+            self._after_resize = T.Compose(self._pre_tensor.transforms[1:])
         self._post_tensor = T.Compose(
             [
                 T.ToTensor(),
                 T.Normalize(mean=self.mean, std=self.std),
             ]
         )
-        self._perturber = PerRowPerturbations(self.hmac_key) if self.enable_perturbations else None
+        self._perturber = (
+            PerRowPerturbations(self.hmac_key, viewport_mask=self._mask) if self.enable_perturbations else None
+        )
 
     def _build_pre_tensor(self) -> T.Compose:
         ops: list = [T.Resize((self.image_size, self.image_size))]
@@ -387,7 +426,11 @@ class ClassificationTransforms:
 
     def __call__(self, img: Image.Image, row: Optional[Mapping[str, object]] = None) -> torch.Tensor:
         img = img.convert("RGB")
-        img = self._pre_tensor(img)
+        if self._mask is None:
+            img = self._pre_tensor(img)
+        else:
+            img = apply_viewport_mask(self._resize(img), self._mask)
+            img = self._after_resize(img)
         if self._perturber is not None:
             img = self._perturber(img, row)
         tensor = self._post_tensor(img)

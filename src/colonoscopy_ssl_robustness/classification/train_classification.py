@@ -451,7 +451,10 @@ def _build_eval_loader(dataset: Optional["PackDataset"], args) -> Optional[torch
         labels=dataset.labels_list,
         meta=list(dataset.metadata),
         transform=ClassificationTransforms(
-            stage="val", image_size=int(args.image_size), enable_augmentations=False
+            stage="val",
+            image_size=int(args.image_size),
+            enable_augmentations=False,
+            viewport_mask=getattr(args, "viewport_mask", None),
         ),
         provenance=dict(getattr(dataset, "provenance", {}) or {}),
     )
@@ -5696,6 +5699,7 @@ def build(args, rank, device: torch.device, distributed: bool):
         snapshot_dir=Path(args.output_dir) if rank == 0 else None,
         train_drop_last=force_train_drop_last,
         augmentation_policy=getattr(args, "augmentation_policy", "full"),
+        viewport_mask=getattr(args, "viewport_mask", None),
     )
     args.case_cluster_map = _case_cluster_map(datasets.get("test") or datasets.get(args.test_split))
 
@@ -8240,6 +8244,13 @@ def get_args():
     )
     parser.add_argument("--image-size", type=int, default=224)
     parser.add_argument(
+        "--viewport-mask",
+        dest="viewport_mask",
+        default=None,
+        help="Opt-in (deviation 19): boolean image_size x image_size .npy whose pixels are set to 0 after the "
+        "resize, before augmentation and test perturbations (train, val and test). Default: off.",
+    )
+    parser.add_argument(
         "--class-weights",
         type=str,
         default=None,
@@ -8589,6 +8600,15 @@ def main():
     run_config["git_commit"] = commit
     args.git_commit = commit
     run_config["augmentation"] = getattr(args, "augmentation_policy", "full")
+    if getattr(args, "viewport_mask", None):
+        from colonoscopy_ssl_robustness.classification.data.transforms import load_viewport_mask
+
+        _, mask_sha = load_viewport_mask(args.viewport_mask)
+        run_config["viewport_mask"] = {"path": str(args.viewport_mask), "sha256": mask_sha}
+        out_dir = Path(args.output_dir) if getattr(args, "output_dir", None) else None
+        if out_dir is not None:
+            out_dir.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(args.viewport_mask, out_dir / "viewport_mask.npy")
     config_path = output_dir / "config.yaml"
     with open(config_path, "w") as f:
         yaml.safe_dump(run_config, f)

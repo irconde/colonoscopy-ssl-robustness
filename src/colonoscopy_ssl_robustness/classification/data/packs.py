@@ -176,6 +176,7 @@ def _build_transforms(
     perturbation_splits: Sequence[str] | None,
     overrides: Optional[Mapping[str, ClassificationTransforms]] = None,
     augmentation_policy: str = "full",
+    viewport_mask: Optional[str] = None,
 ) -> Dict[str, ClassificationTransforms]:
     overrides = overrides or {}
     perturbation_set = {s.lower() for s in (perturbation_splits or [])}
@@ -193,6 +194,7 @@ def _build_transforms(
             enable_perturbations=enable_perturb,
             hmac_key=hmac_key,
             augmentation_policy=augmentation_policy,
+            viewport_mask=viewport_mask,
         )
     return transforms_map
 
@@ -208,6 +210,7 @@ def _load_datasets(
     transform_overrides: Optional[Mapping[str, ClassificationTransforms]],
     snapshot_dir: Optional[Path],
     augmentation_policy: str = "full",
+    viewport_mask: Optional[str] = None,
 ) -> Dict[str, PackDataset]:
     datasets: Dict[str, PackDataset] = {}
     grouped: Dict[str, list[str]] = defaultdict(list)
@@ -223,6 +226,7 @@ def _load_datasets(
         perturbation_splits=perturbation_splits,
         overrides=transform_overrides,
         augmentation_policy=augmentation_policy,
+        viewport_mask=viewport_mask,
     )
     snapshot_consumed = False
     csv_hash_cache: Dict[Path, str] = {}
@@ -294,6 +298,7 @@ def create_classification_dataloaders(
     snapshot_dir: Optional[Path] = None,
     augmentation_policy: str = "full",
     train_drop_last: Optional[bool] = None,
+    viewport_mask: Optional[str] = None,
 ) -> Tuple[Dict[str, DataLoader], Dict[str, PackDataset], Dict[str, Optional[DistributedSampler]]]:
     alias_to_split: Dict[str, str] = {}
     spec_per_split: Dict[str, str | Path] = {}
@@ -317,6 +322,7 @@ def create_classification_dataloaders(
         transform_overrides=transform_overrides,
         snapshot_dir=snapshot_dir,
         augmentation_policy=augmentation_policy,
+        viewport_mask=viewport_mask,
     )
 
     loaders: Dict[str, DataLoader] = {}

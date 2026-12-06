@@ -107,3 +107,27 @@ Each entry: date, what, why. Entries are appended, never edited.
     `scripts/run_sensitivity_protocol.sh` and `scripts/sensitivity_protocol_analysis.py`; the generated
     experiment configurations list the new model key. No registered plan changes.
 
+19. **2026-12-06, viewport-mask sensitivity analysis (post hoc, raised in review).** Review of the
+    preprocessing found that the SUN frames carry no letterbox padding but that the endoscope's
+    octagonal viewport mask depends on the class: at the 224 x 224 model input the black corner area is
+    0.0523 of the image in positive frames and 0.0182 in negative frames, with no overlap (black fraction
+    alone separates the classes with AUROC 1.0 in every split). Positive and negative frames were exported
+    separately in the SUN distribution, and the difference holds within the same colonoscopy recording.
+    An evaluation-only test of the Phase 2 geo checkpoints showed that the fine-tuned classifiers use it:
+    giving every frame the same corners raised the false-positive rate on negatives of every
+    self-supervised encoder. A sensitivity analysis re-fine-tunes the geo grid with the corner viewport
+    standardised to a common mask M (`M_224.npy`, SHA-256
+    c320b6d83964efec600002d97b46460d7f8edbb327fa108a9fda079ea0c3e54b; the union over all 14,058 pack
+    frames of the border-connected pixels with maximum channel value 10 or less after the 224 resize,
+    0.0589 of the image). The pixels of M are set to 0 right after the resize in training, validation and
+    test, before training augmentation and before every test perturbation (also in the donor frames of the
+    mucosa fill). Scope: geo regime, the 14 geo encoder-runs of the Phase 2 and Phase 3 grid, the 15
+    cells, the learning rate selected for each cell in the primary nested selection (no new selection),
+    the same seeds, early stopping, validation-loss checkpoint selection (validation AUROC as
+    sensitivity) and frozen-threshold rules, and the full Phase 2 and Phase 3 perturbation batteries.
+    The analysis is the one of the analysis plan (corrected repeated k-fold t-test, TOST with margin
+    0.02, Holm adjustment, every-pairing rule) and the recipe contrasts. It is reported as a post hoc
+    sensitivity analysis and does not replace the primary results. Code: optional `--viewport-mask`
+    (default off, which reproduces the primary pipeline exactly; `tests/test_viewport_mask.py`), recorded
+    with its SHA-256 in the run configuration, and the launcher `scripts/run_cv_mask.sh`. The mask file is
+    not versioned. No registered plan changes.
