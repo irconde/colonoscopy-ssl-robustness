@@ -84,3 +84,17 @@ cell, so arm S-a trains all five candidate rates (2.5e-4, 5e-4, 1e-3, 1e-4, 5e-5
 reusing primary candidates. Selection, the boundary rule, the tests and the reporting rule are unchanged.
 The reference for both arms in `sensitivity_protocol_analysis.py` (`--primary`) is the masked grid.
 
+
+## Inherited learning rate (added 2026-12-06, before launch)
+
+A second colleague comment noted that each s1 run reuses the rate selected for its s0 run, so part of
+the reported difference between the two runs of a corpus and recipe could come from a rate that suits
+s0 but not s1. No s1 run was trained at another rate, so the effect cannot be measured on s1 directly.
+A diagnostic, evaluation only and on the unmasked primary grid, measures how much the degradation of
+one pretraining run moves when only its fine-tuning rate changes: the non-selected candidate
+checkpoints of SSL-ImNet-99k-rcp s0, SSL-ImNet-99k s0, SSL-Colon s0 and SSL-Colon-rcp s0 (best
+validation loss weights) are evaluated on the Phase 2 and Phase 3 SUN packs of their cell
+(`scripts/run_lr_candidate_check.sh`, `scripts/lr_candidate_check.py`). For each encoder and family it
+reports the mean over the 15 cells of the difference in degradation between rates and between each rate
+and the selected run. These within-run differences are compared descriptively with the differences
+between pretraining runs. No test and no claim is attached to them.
