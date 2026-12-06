@@ -83,3 +83,13 @@ Each entry: date, what, why. Entries are appended, never edited.
     models and gives lower values (by up to 0.167). Recall is identical under both definitions.
     Per-condition values are available from the authors. No code, configuration or registered plan
     changes.
+16. **2026-12-06, external test on PolypGen not reported (section 6 of `phase3_plan.md`).** Section 6 was
+    included in the plan in error: the study asks about robustness to synthetic acquisition perturbations, and an
+    external test of clean performance at other centres and with other equipment is outside that question. No
+    reviewer requested it. The evaluation (section 6, extended to the recipe runs in section 7) had already been
+    run when the error was identified, so the decision not to report it in the article or in Additional file 1
+    was taken with the results known. The results are available from the authors. The code, configurations and
+    pack descriptors remain in the repository (`config/exp/cv_polypgen.yaml`, `scripts/phase3_analysis.py`,
+    `scripts/recipe_analysis.py`). The plan gave 13 bootstrap clusters; the code used 24 (six centres and 18
+    negative sequences). PolypGen frames were also part of the near-duplicate check (`scripts/dataset_overlap.py`)
+    and of its calibration; Additional file 1 reports that check for SUN only. No registered plan changes.
