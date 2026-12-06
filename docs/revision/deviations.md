@@ -93,8 +93,9 @@ Each entry: date, what, why. Entries are appended, never edited.
     `scripts/recipe_analysis.py`). The plan gave 13 bootstrap clusters; the code used 24 (six centres and 18
     negative sequences). PolypGen frames were also part of the near-duplicate check (`scripts/dataset_overlap.py`)
     and of its calibration; Additional file 1 reports that check for SUN only. No registered plan changes.
-17. **2026-12-06, fine-tuning protocol sensitivity analysis (post hoc, requested in review).** A review
-    comment questioned the shared fine-tuning protocol: no layer-wise learning-rate decay, drop path,
+17. **2026-12-06, fine-tuning protocol sensitivity analysis (post hoc, raised in internal review).** A
+    colleague who reviewed the revised manuscript (not one of the journal's reviewers) questioned the
+    shared fine-tuning protocol: no layer-wise learning-rate decay, drop path,
     mixup or CutMix, a candidate learning-rate grid whose lowest value was selected in most cells for
     several encoders, checkpoints selected during the warmup, and ImageNet input statistics for the AugReg
     supervised weights, which were trained with mean and standard deviation 0.5. A sensitivity analysis of

@@ -271,7 +271,7 @@ def resolve_sup_imnet_weights(path, expected_sha256=SUP_IMNET_SHA256) -> str:
 
 
 # ------------------------------------------------------------------------------------------------
-# Fine-tuning protocol options of the reviewer-requested sensitivity analysis (deviation 17,
+# Fine-tuning protocol options of the post hoc sensitivity analysis (deviation 17,
 # docs/revision/sensitivity_protocol.md). With the defaults (drop_path 0, input_norm "imagenet") the
 # model is unchanged, so every primary run is reproduced exactly.
 

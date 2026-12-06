@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Fine-tuning protocol sensitivity analysis (docs/revision/sensitivity_protocol.md, deviation 17).
-# Post hoc, requested in review. Geo regime, the 15 cells of the primary grid, the encoders of the
+# Post hoc, raised in internal review. Geo regime, the 15 cells of the primary grid, the encoders of the
 # primary contrasts only. Selection rule, early stopping, seeds and evaluation as in run_cv_grid.sh.
 #
 # ARM=sa  grid extension: the primary protocol with candidate rates 1e-4 and 5e-5 added. Selection

@@ -1,13 +1,14 @@
 # Fine-tuning protocol sensitivity analysis (deviation 17)
 
 Status: post hoc. Written on 2026-12-06, after all primary, secondary and Phase 3 results were known,
-in response to a review comment, and committed before any run of this analysis was launched. It does
+in response to a comment from a colleague who reviewed the revised manuscript (not one of the
+journal's reviewers), and committed before any run of this analysis was launched. It does
 not replace or modify `analysis_plan.md` or `phase3_plan.md`. The primary analysis remains the one
 reported as primary.
 
 ## Motivation
 
-The comment raised four points about the shared fine-tuning protocol: (1) no layer-wise learning-rate
+The colleague raised four points about the shared fine-tuning protocol: (1) no layer-wise learning-rate
 decay, drop path, mixup or CutMix, unlike the MAE fine-tuning recipe; (2) the candidate learning rates
 {2.5e-4, 5e-4, 1e-3} are truncated, because the lowest rate was selected in most cells for several
 encoders (Additional file 1, learning-rate selection table); (3) the selected checkpoint sometimes comes
