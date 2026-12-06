@@ -51,7 +51,7 @@ def selection(arm: str, cv: Path, repo: Path, primary: Path) -> list[dict]:
             run = run if run.is_absolute() else repo / run
             m = best_metrics(run)
             dirs = list(base.glob("lr*"))
-            if arm == "sa":  # the three primary candidates are reused from the primary grid
+            if arm == "sa" and not any(base.glob("lr0.00025")):  # primary candidates reused (unmasked runs)
                 dirs += list((primary / "geo" / f"r{r}" / f"f{k}" / model).glob("lr*"))
             cands = [float(d.name[2:]) for d in dirs if (d / "DONE").exists()] if model in SELF_SELECTING else []
             rows.append({"arm": arm, "model": model, "rep": r, "fold": k, "selected_lr": float((base / "selected_lr").read_text()),

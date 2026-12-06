@@ -72,3 +72,15 @@ claimed outcome is stated in the Results text of the article, not only in Additi
 state (`save_optimizer_state: false`) and runs are never resumed. The code options default to the
 primary protocol (`layer_decay` unset, `drop_path` 0, `input_norm` imagenet), so primary runs are
 unaffected.
+
+## Viewport mask (added 2026-12-06, before launch)
+
+After this plan was written, and before any of its runs, a separate check found that SUN positive and
+negative frames carry different black viewport corners, which the fine-tuned models use (deviation 19).
+The geo grid was retrained with a common viewport mask (`--viewport-mask`, deviation 19). This analysis
+is run with the same mask, so that both arms are compared with the masked primary grid: every training
+and evaluation of both arms passes `VIEWPORT_MASK`. The masked grid kept only the selected rate of each
+cell, so arm S-a trains all five candidate rates (2.5e-4, 5e-4, 1e-3, 1e-4, 5e-5) itself instead of
+reusing primary candidates. Selection, the boundary rule, the tests and the reporting rule are unchanged.
+The reference for both arms in `sensitivity_protocol_analysis.py` (`--primary`) is the masked grid.
+
