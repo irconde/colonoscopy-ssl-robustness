@@ -107,6 +107,19 @@ Each entry: date, what, why. Entries are appended, never edited.
     `scripts/run_sensitivity_protocol.sh` and `scripts/sensitivity_protocol_analysis.py`; the generated
     experiment configurations list the new model key. No registered plan changes.
 
+18. **2026-12-06, SSL-Colon-SSL4GIE at the fine-tuning rate of SSL-Colon-rcp s0 (post hoc sensitivity
+    analysis, raised in internal review).** A colleague who reviewed the revised manuscript (not one of the
+    journal's reviewers) noted that SSL-Colon-SSL4GIE reuses the rate selected for SSL-Colon s0 (baseline
+    recipe), as `analysis_plan.md` (section 2) fixed before the SSL4GIE-recipe runs existed, whereas H3-B2
+    (`phase3_plan.md`, section 7) uses it as the reference for SSL-Colon-rcp s0 and s1. The two rates differ
+    in 6 of the 15 geo cells. H3-B2 is repeated as a sensitivity analysis with SSL-Colon-SSL4GIE refitted in
+    those cells at the rate of SSL-Colon-rcp s0, as each s1 run takes the rate of the s0 run of its corpus
+    and recipe. It runs on the common-viewport-mask grid of deviation 19 (`--viewport-mask`), whose
+    per-cell rates equal those of the primary grid, and compares with that grid's outputs. The analysis was
+    specified after all results were known and committed before it was launched. Code:
+    `scripts/run_ssl4gie_rcp_rate.sh` and `scripts/ssl4gie_rcp_rate_analysis.py`. The primary analysis and
+    the registered plans are unchanged.
+
 19. **2026-12-06, viewport-mask sensitivity analysis (post hoc, raised in review).** Review of the
     preprocessing found that the SUN frames carry no letterbox padding but that the endoscope's
     octagonal viewport mask depends on the class: at the 224 x 224 model input the black corner area is
