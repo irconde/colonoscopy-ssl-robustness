@@ -48,7 +48,20 @@ The two SSL-imnet-99k subsets share 7,799 of their 99,417 images.
 - **ImageNet-1k 99k subsets.** `scripts/imagenet_parquet_to_folders.py` (Hugging Face
   ILSVRC/imagenet-1k train shards to `<synset>/<name>.JPEG`, 1,281,167 images), then
   `scripts/make_imagenet_subset.py --seed {99417,29}` (417 classes with 100 images and 583 with 99).
-- `data/mae_lists/SHA256SUMS` holds the SHA-256 of the three list files.
+- `data/mae_lists/SHA256SUMS` holds the SHA-256 of the list files (the seed-2 list was added for the s2
+  runs below).
+
+### Third run, s2 (deviation 20)
+
+`scripts/run_s2_pretrain.sh` pretrains seed 2 of the four SSL arms: `mae_sslcolon_r_s2` and
+`mae_imnet_matched_s2` with the arguments of runs 1-4, `mae_hyperkvasir_rcp_s2` and `mae_imagenet99k_rcp_s2`
+with those of the recipe runs (`phase3_plan.md`, section 7), all through `scripts/pretrain/launch_mae.sh`,
+keeping the checkpoints of epochs 99, 199, 299 and 399. The ImageNet s2 runs share a new subset,
+`scripts/make_imagenet_subset.py --seed 2` (`imagenet_99k_seed2.txt`, SHA-256
+9ef3874cc22067555149f825245ccadd3c4d7560ab15f680ef58148e6a23eb86; `subset_list.csv` SHA-256
+f6542ded45038787547830c41ceb234958a6ab585485d1786bc810f49f93d82b; 417 classes with 100 images and 583 with
+99). It shares 7,640 images with the seed-99417 subset and 7,746 with the seed-29 subset. Wall-clock, final
+loss and checkpoint SHA-256 are added when the runs finish.
 
 ## Stored arguments of the other encoders
 
