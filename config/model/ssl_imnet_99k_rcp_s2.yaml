@@ -1,0 +1,12 @@
+model:
+  key: ssl_imnet_99k_rcp_s2
+  name: SSL-imnet-99k-rcp-s2
+  arch: vit_b
+  pretraining: ImageNet_self
+  # MAE ViT-B/16 on the ImageNet-1k subset of subset seed 2 with the SSL4GIE arguments (norm_pix_loss, batch 128 x accum_iter 6, blr 1.5e-4, lr 4.5e-4), seed 2.
+  # Deviation 20 (post hoc): third pretraining run. The checkpoint is linked and its SHA-256 recorded by
+  # WAVE=link scripts/run_s2_pretrain.sh after training; until then the placeholder makes fine-tuning fail.
+  checkpoint: checkpoints/pretrained/vit_b/mae_imagenet99k_rcp_s2.pth
+  checkpoint_sha256: PENDING_S2_PRETRAINING
+  frozen: false
+  ss_framework: mae

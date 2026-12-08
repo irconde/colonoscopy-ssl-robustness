@@ -14,6 +14,8 @@
 # Resumable: a cell is skipped when its DONE marker exists. Several workers share the grid by
 # (repetition, fold) cell:
 #   WORKER=0 NWORKERS=2 GPU=0 scripts/run_cv_grid.sh & WORKER=1 NWORKERS=2 GPU=1 scripts/run_cv_grid.sh
+# The s2 encoders (deviation 20) are not in the default MODELS: they are run on the masked grid only
+# (scripts/run_cv_mask_s2.sh); their LR_SOURCE entries mirror those of s1.
 # Variables: MODELS REGIMES REPS FOLDS LRS OUT REPORT_ROOT GPU WORKER NWORKERS PYTHON EXTRA_ARGS
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -30,7 +32,8 @@ EXTRA_ARGS=${EXTRA_ARGS:-}
 SEEDS=(47 29 13)
 export CUDA_VISIBLE_DEVICES=$GPU CUBLAS_WORKSPACE_CONFIG=:4096:8 PYTHONUNBUFFERED=1
 
-declare -A LR_SOURCE=([ssl_colon_s1]=ssl_colon_s0 [ssl_colon_ssl4gie]=ssl_colon_s0 [ssl_imnet_99k_s1]=ssl_imnet_99k_s0 [sup_imnet]=sup_in1k [ssl_colon_rcp_s1]=ssl_colon_rcp_s0 [ssl_imnet_99k_rcp_s1]=ssl_imnet_99k_rcp_s0)
+declare -A LR_SOURCE=([ssl_colon_s1]=ssl_colon_s0 [ssl_colon_ssl4gie]=ssl_colon_s0 [ssl_imnet_99k_s1]=ssl_imnet_99k_s0 [sup_imnet]=sup_in1k [ssl_colon_rcp_s1]=ssl_colon_rcp_s0 [ssl_imnet_99k_rcp_s1]=ssl_imnet_99k_rcp_s0
+  [ssl_colon_s2]=ssl_colon_s0 [ssl_imnet_99k_s2]=ssl_imnet_99k_s0 [ssl_colon_rcp_s2]=ssl_colon_rcp_s0 [ssl_imnet_99k_rcp_s2]=ssl_imnet_99k_rcp_s0)
 TRAIN=(-m colonoscopy_ssl_robustness.classification.train_classification --roots data/roots.json)
 
 train() { # out_dir exp model seed regime lr extra...

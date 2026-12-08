@@ -35,6 +35,11 @@ MODELS = [
     # Fine-tuning protocol sensitivity analysis (docs/revision/sensitivity_protocol.md, deviation 17):
     # SUP-IN1k with the input statistics of its AugReg pretraining.
     "sup_in1k_n05",
+    # Third pretraining run of the four SSL arms (deviation 20, post hoc; masked grid only).
+    "ssl_colon_s2",
+    "ssl_imnet_99k_s2",
+    "ssl_colon_rcp_s2",
+    "ssl_imnet_99k_rcp_s2",
 ]
 
 
