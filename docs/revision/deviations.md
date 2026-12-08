@@ -170,6 +170,8 @@ Each entry: date, what, why. Entries are appended, never edited.
     for the s0 run of the arm is used for the main s2 sensitivity (as s1 inherits it), and the rate with the
     lowest masked validation loss is reported as a further sensitivity (`<model>_self`). After both are
     evaluated, the model weights of the third candidate are deleted (and those of the self-selected one if
-    the disk is short); metrics, validation outputs, logs and evaluation outputs of all candidates are kept. Code: four model
+    the disk is short), and the best-validation-AUROC weights of the kept runs are deleted once both of
+    their evaluations are written (`PRUNE_VALAUROC=1`); the best-validation-loss weights of the inherited
+    run are kept. Metrics, validation outputs, logs and evaluation outputs of all candidates are kept. Code: four model
     configs `ssl_*_s2`, `scripts/run_cv_mask_s2.sh`, LR_SOURCE entries for s2, and a `--runs` option of the
     analysis scripts whose default (s0,s1) reproduces their existing outputs. No registered plan changes.
