@@ -241,8 +241,15 @@ def main(args):
         return n > 0 and ((ep + 1) % n == 0 or (ep + 1) == args.epochs)
 
     def _cleanup_checkpoints():
-        # keep last K, keep milestones; delete older plain checkpoints
-        paths = sorted(glob.glob(os.path.join(ckpt_dir, "checkpoint-*.pth")))
+        # keep last K, keep milestones; delete older plain checkpoints. Paths are ordered by epoch
+        # number (a plain string sort puts checkpoint-99 after checkpoint-399, so the newest
+        # checkpoint could be removed instead of an older one). Retention only; training is unaffected.
+        def _epoch_of(p):
+            try:
+                return int(os.path.basename(p).split('-')[1].split('.')[0])
+            except Exception:
+                return -1
+        paths = sorted(glob.glob(os.path.join(ckpt_dir, "checkpoint-*.pth")), key=_epoch_of)
         if not paths:
             return
         survivors = set(paths[-args.keep_last:]) if args.keep_last > 0 else set()
