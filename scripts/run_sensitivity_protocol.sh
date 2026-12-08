@@ -13,9 +13,14 @@
 # S-a trains all five rates itself (REUSE=0, the default when VIEWPORT_MASK is set).
 # EXTEND_<model>="<lr> ..." adds candidates for one encoder (boundary rule of the plan); rerun with
 # RESELECT=1 to recompute the selection of finished cells (evaluations are redone only if it changes).
+# S1_SELF=1 (after the main batch of the arm): the s1 runs select their own rate among the candidates of
+# the arm, as the s0 runs do, instead of inheriting the rate of s0. Only the two s1 encoders are run, into
+# $OUT (default <arm>_s1self). The run at the inherited rate, already trained in $SRC_ARM (default the
+# arm's main output), is linked, not retrained; when it is selected, its evaluations are linked too.
 #
 #   ARM=sb WORKER=0 NWORKERS=2 GPU=0 scripts/run_sensitivity_protocol.sh & ARM=sb WORKER=1 NWORKERS=2 GPU=1 ...
 # Variables: ARM REPS FOLDS PRIMARY OUT GPU WORKER NWORKERS PYTHON RESELECT REUSE VIEWPORT_MASK EXTEND_<model>
+#            S1_SELF SRC_ARM
 set -euo pipefail
 cd "$(dirname "$0")/.."
 PYTHON=${PYTHON:-python}
@@ -23,7 +28,10 @@ ARM=${ARM:?set ARM=sa or ARM=sb}
 REPS=${REPS:-"0 1 2"}
 FOLDS=${FOLDS:-"0 1 2 3 4"}
 PRIMARY=${PRIMARY:-checkpoints/classification/cv}
-OUT=${OUT:-checkpoints/classification/cv_sensitivity/$ARM}
+S1_SELF=${S1_SELF:-0}
+SRC_ARM=${SRC_ARM:-checkpoints/classification/cv_sensitivity/$ARM}
+if [ "$S1_SELF" = 1 ]; then OUT=${OUT:-checkpoints/classification/cv_sensitivity/${ARM}_s1self}
+else OUT=${OUT:-checkpoints/classification/cv_sensitivity/$ARM}; fi
 GPU=${GPU:-0}; WORKER=${WORKER:-0}; NWORKERS=${NWORKERS:-1}
 RESELECT=${RESELECT:-0}
 VIEWPORT_MASK=${VIEWPORT_MASK:-}
@@ -43,6 +51,11 @@ case "$ARM" in
       OPTS=(--override layer_decay=0.65 --override drop_path=0.1 --override save_optimizer_state=false) ;;
   *) echo "unknown ARM $ARM" >&2; exit 2 ;;
 esac
+if [ "$S1_SELF" = 1 ]; then
+  [ "$REUSE" = 1 ] && { echo "S1_SELF=1 needs REUSE=0 (all candidates trained in the arm)" >&2; exit 2; }
+  [ "$(realpath -m "$OUT")" != "$(realpath -m "$SRC_ARM")" ] || { echo "S1_SELF=1 must not write into SRC_ARM" >&2; exit 2; }
+  MODELS="ssl_imnet_99k_s1 ssl_colon_s1"; LR_SOURCE=()
+fi
 key() { echo "${KEY[$1]:-$1}"; }
 extra_lrs() { local v="EXTEND_$1"; echo "${!v:-}"; }
 
@@ -84,10 +97,13 @@ for r in $REPS; do
         fi
         for lr in $LRS $(extra_lrs "$model"); do
           c="$base/lr$lr"
+          src="$SRC_ARM/geo/r$r/f$k/$model/lr$lr"
+          if [ "$S1_SELF" = 1 ] && [ ! -e "$c" ] && [ -e "$src/DONE" ]; then ln -s "$(realpath "$src")" "$c"; fi
           [ -e "$c/DONE" ] || train "$c" "$exp" "$model" "$seed" "$lr"
           cands+=("$c")
         done
         read -r lr run _ _ < <("$PYTHON" scripts/best_val_loss.py "${cands[@]}")
+        [ "$S1_SELF" = 1 ] && echo self > "$base/lr_source"
       else
         sel="$OUT/geo/r$r/f$k/${LR_SOURCE[$model]}/selected_lr"
         [ -e "$sel" ] || { echo "missing $sel (same worker must run the s0 encoder first)" >&2; exit 1; }
@@ -106,9 +122,15 @@ for r in $REPS; do
         for kind in $KINDS; do rm -rf "${base:?}/$kind" "$base/$kind.log"; done
         echo "$run" > "$base/eval_run"
       fi
+      srcbase="$SRC_ARM/geo/r$r/f$k/$model"
       if [ "$ARM" = sa ] && [ "$REUSE" = 1 ] && [ "$run" = "$(cat "$prim/selected_run")" ]; then
         for kind in $KINDS; do
           [ -e "$base/$kind" ] || ln -s "$(realpath "$prim/$kind")" "$base/$kind"
+        done
+      elif [ "$S1_SELF" = 1 ] && [ -e "$srcbase/DONE" ] && [ "$(realpath "$run")" = "$(realpath "$(cat "$srcbase/selected_run")")" ]; then
+        for kind in $KINDS; do
+          [ -e "$srcbase/$kind/DONE" ] || { echo "missing $srcbase/$kind" >&2; exit 1; }
+          [ -e "$base/$kind" ] || ln -s "$(realpath "$srcbase/$kind")" "$base/$kind"
         done
       else
         ckpt=$(best_ckpt "$run" "$seed")

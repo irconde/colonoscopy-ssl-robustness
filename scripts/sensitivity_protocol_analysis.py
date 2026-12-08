@@ -13,6 +13,11 @@ Writes to --out:
   descriptive.csv    clean AUROC and mean degradation per arm, checkpoint, encoder and family
   contrasts.csv      every pairing, with Holm-adjusted p values and outcome
   claimed.csv        claimed outcome per arm, checkpoint, contrast and family (all-pairings rule)
+
+An arm whose s1 runs selected their own rate (run_sensitivity_protocol.sh with S1_SELF=1) holds only the
+two s1 encoders: pass it with --arm NAME=DIR and --fallback NAME=BASE, where BASE is an arm given before it
+(e.g. --arm sa=... --arm sa_s1self=... --fallback sa_s1self=sa); the encoders missing from DIR are read from
+BASE, and in that arm the s1 runs are counted as self-selecting.
 """
 from __future__ import annotations
 
@@ -42,9 +47,27 @@ def best_metrics(run_dir: Path) -> dict:
     return json.loads(files[0].read_text())
 
 
-def selection(arm: str, cv: Path, repo: Path, primary: Path) -> list[dict]:
+S1_MODELS = ["ssl_imnet_99k_s1", "ssl_colon_s1"]
+
+
+def self_selecting(arm: str, s1self: set) -> list[str]:
+    return SELF_SELECTING + (S1_MODELS if arm in s1self else [])
+
+
+def model_roots(cv: Path, fallback: Path | None) -> dict:
+    roots = {}
+    for model in MODELS:
+        if (cv / "geo" / "r0" / "f0" / model).exists() or fallback is None:
+            roots[model] = cv
+        else:
+            roots[model] = fallback
+    return roots
+
+
+def selection(arm: str, roots: dict, repo: Path, primary: Path, selfsel: list[str]) -> list[dict]:
     rows = []
     for model in MODELS:
+        cv = roots[model]
         for r, k in p3.CELLS:
             base = cv / "geo" / f"r{r}" / f"f{k}" / model
             run = Path((base / "selected_run").read_text().strip())
@@ -53,8 +76,8 @@ def selection(arm: str, cv: Path, repo: Path, primary: Path) -> list[dict]:
             dirs = list(base.glob("lr*"))
             if arm == "sa" and not any(base.glob("lr0.00025")):  # primary candidates reused (unmasked runs)
                 dirs += list((primary / "geo" / f"r{r}" / f"f{k}" / model).glob("lr*"))
-            cands = [float(d.name[2:]) for d in dirs if (d / "DONE").exists()] if model in SELF_SELECTING else []
-            rows.append({"arm": arm, "model": model, "rep": r, "fold": k, "selected_lr": float((base / "selected_lr").read_text()),
+            cands = [float(d.name[2:]) for d in dirs if (d / "DONE").exists()] if model in selfsel else []
+            rows.append({"arm": arm, "model": model, "source": str(cv), "rep": r, "fold": k, "selected_lr": float((base / "selected_lr").read_text()),
                          "epoch": m.get("epoch"), "val_loss": m.get("monitor_value"), "candidates": " ".join(f"{c:g}" for c in sorted(set(cands)))})
     return rows
 
@@ -62,7 +85,7 @@ def selection(arm: str, cv: Path, repo: Path, primary: Path) -> list[dict]:
 def selection_summary(sel: pd.DataFrame) -> pd.DataFrame:
     out = []
     for (arm, model), g in sel.groupby(["arm", "model"], sort=False):
-        lrs = sorted({float(x) for c in g.candidates for x in c.split()}) if model in SELF_SELECTING else []
+        lrs = sorted({float(x) for c in g.candidates for x in c.split()})
         counts = g.selected_lr.value_counts().sort_index()
         row = {"arm": arm, "model": model, "counts": ", ".join(f"{lr:g}: {n}" for lr, n in counts.items()),
                "epoch_median": float(g.epoch.median()), "epoch_le4": int((g.epoch <= 4).sum())}
@@ -74,10 +97,11 @@ def selection_summary(sel: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(out)
 
 
-def values_for(cv: Path) -> dict:
+def values_for(roots: dict) -> dict:
     vals = {kind: {} for kind in KINDS}
     for kind in KINDS:
         for model in MODELS:
+            cv = roots[model]
             for r, k in p3.CELLS:
                 frames = p3.load_frames(cv, "geo", model, r, k, kind)
                 if frames is None:
@@ -90,15 +114,25 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--primary", type=Path, default=ROOT / "checkpoints" / "classification" / "cv")
     parser.add_argument("--arm", action="append", default=[], help="NAME=DIR, e.g. sa=checkpoints/classification/cv_sensitivity/sa")
+    parser.add_argument("--fallback", action="append", default=[],
+                        help="NAME=BASE: arm NAME (s1 self-selected) takes its other encoders from arm BASE")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     arms = [("primary", args.primary)] + [(a.split("=", 1)[0], Path(a.split("=", 1)[1])) for a in args.arm]
+    paths = dict(arms)
+    fallback = {}
+    for f in args.fallback:
+        name, base = f.split("=", 1)
+        if name not in paths or base not in paths:
+            raise SystemExit(f"--fallback {f}: both arms must be given with --arm")
+        fallback[name] = paths[base]
 
     sel, desc, tests = [], [], []
     for arm, cv in arms:
-        sel += selection(arm, cv, ROOT, args.primary)
-        vals = values_for(cv)
+        roots = model_roots(cv, fallback.get(arm))
+        sel += selection(arm, roots, ROOT, args.primary, self_selecting(arm, set(fallback)))
+        vals = values_for(roots)
         for kind, label in KINDS.items():
             v = vals[kind]
             for model in MODELS:

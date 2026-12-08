@@ -98,3 +98,14 @@ validation loss weights) are evaluated on the Phase 2 and Phase 3 SUN packs of t
 reports the mean over the 15 cells of the difference in degradation between rates and between each rate
 and the selected run. These within-run differences are compared descriptively with the differences
 between pretraining runs. No test and no claim is attached to them.
+
+s1 self-selection in S-a, run after the main batch (added 2026-12-08). The masked S-a batch trained all
+five candidate rates for the s0 runs but kept the inherited rate for the s1 runs. Afterwards each s1 run
+(SSL-ImNet-99k s1, SSL-Colon s1) is also trained at the other four S-a rates in every cell and selects its
+own rate by the lowest validation loss, ties to the smaller rate, exactly as s0 does
+(`S1_SELF=1 ARM=sa scripts/run_sensitivity_protocol.sh`, output arm `sa_s1self`). The run at the
+inherited rate is the S-a run, linked and not retrained, and so are its evaluations when it is selected.
+`scripts/sensitivity_protocol_analysis.py --arm sa_s1self=... --fallback sa_s1self=sa` repeats the
+contrasts with these s1 runs and the S-a s0 and SUP-IN1k runs, and reports the s1 selection counts next
+to those of s0. The comparison with S-a measures how much the inherited rate contributes to the
+difference between the two pretraining runs of a corpus. It is descriptive and changes no claim.
