@@ -67,7 +67,8 @@ for r in $REPS; do
       cat "$prim/selected_lr" > "$base/inherited_lr"
       if [ "$(realpath "$run")" = "$(realpath "$(cat "$prim/selected_run")")" ]; then
         for kind in $KINDS; do
-          [ -e "$prim/$kind/DONE" ] || { echo "missing $prim/$kind" >&2; exit 1; }
+          # run_cv_grid.sh marks only the cell, not its robustness evaluations: require the outputs
+          [ -n "$(find "$prim/$kind" -name '*_test_outputs.csv' 2>/dev/null | head -1)" ] || { echo "missing $prim/$kind" >&2; exit 1; }
           [ -e "$base/$kind" ] || ln -s "$(realpath "$prim/$kind")" "$base/$kind"
         done
       else
