@@ -144,3 +144,29 @@ Each entry: date, what, why. Entries are appended, never edited.
     (default off, which reproduces the primary pipeline exactly; `tests/test_viewport_mask.py`), recorded
     with its SHA-256 in the run configuration, and the launcher `scripts/run_cv_mask.sh`. The mask file is
     not versioned. No registered plan changes.
+
+20. **2026-12-08, third pretraining run per SSL arm (post hoc sensitivity analysis).** Decided after the
+    results of the primary, Phase 3, recipe and viewport-mask analyses were known. Each of the four SSL arms
+    (SSL-Colon and SSL-ImNet-99k with the baseline MAE recipe, SSL-Colon-rcp and SSL-ImNet-99k-rcp with the
+    SSL4GIE recipe) gets a third pretraining run, s2 (training seed 2), to describe the run-to-run spread
+    with three runs instead of two. The primary analysis and the Phase 3 analyses keep s0 and s1 and are
+    unchanged; s2 enters only as a sensitivity analysis on the viewport-mask grid of deviation 19, where the
+    every-pairing rule is repeated with three runs per arm (9 SSL-Colon x SSL-ImNet-99k pairings, 3
+    SSL-Colon x SUP-IN1k pairings) and the between-run standard deviation of each arm is reported.
+    Pretraining: the s0/s1 arguments of each recipe, seed 2 (`scripts/run_s2_pretrain.sh`); HyperKvasir
+    corpus as before; for the ImageNet arms a new class-stratified subset of 99,417 images built by
+    `scripts/make_imagenet_subset.py --seed 2` (`data/mae_lists/imagenet_99k_seed2.txt`), shared by the
+    baseline and rcp s2 runs, as subsets 99417 and 29 are shared by the s0 and s1 runs. Two declared
+    differences from s0/s1: (a) the baseline s2 runs are launched through `scripts/pretrain/launch_mae.sh`
+    (the code of this repository) instead of the per-run `launch.sh` of the original code base; the logged
+    arguments are identical except data paths and seed, and the ported code reproduced the s0 train loss
+    bit for bit over the first two epochs (`mae_runs.md`); (b) to fit the disk, the s2 runs keep the
+    checkpoints of epochs 99, 199, 299 and 399 (`SAVE_EPOCHS=100 KEEP_LAST=1 KEEP_EVERY=100`, plus the
+    15-minute saves used only to resume), and the clean-up of old checkpoints orders them by epoch number
+    instead of by file name (the file-name order could remove the newest checkpoint). Neither changes the
+    training; the epoch-399 checkpoint used for fine-tuning is always written. Fine-tuning: masked grid
+    only (no unmasked s2 cells), all three candidate rates per cell; the rate selected in the primary grid
+    for the s0 run of the arm is used for the main s2 sensitivity (as s1 inherits it), and the rate with the
+    lowest masked validation loss is reported as a further sensitivity (`<model>_self`). Code: four model
+    configs `ssl_*_s2`, `scripts/run_cv_mask_s2.sh`, LR_SOURCE entries for s2, and a `--runs` option of the
+    analysis scripts whose default (s0,s1) reproduces their existing outputs. No registered plan changes.
