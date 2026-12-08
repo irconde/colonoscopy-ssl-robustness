@@ -11,7 +11,7 @@
 #   3. self-selected rate: the candidate with the lowest masked validation loss (scripts/best_val_loss.py).
 #      Kept in <OUT>/geo/r<r>/f<k>/<model>_self/ with the same layout (lr_source = self). When it equals the
 #      inherited rate its evaluations are symbolic links to those of step 2 (file dedup_of_inherited).
-#   4. disk: after the evaluations of both kept rates, the model checkpoints (*.pth) of the candidate that is
+#   4. disk (only with PRUNE=1; default 0 keeps every file): after the evaluations of both kept rates, the model checkpoints (*.pth) of the candidate that is
 #      neither the inherited nor the self-selected rate are deleted; the self-selected one is also deleted
 #      when it differs from the inherited one and the filesystem of OUT has less than SELF_PRUNE_GB (8) GB
 #      free. The inherited run always keeps its checkpoints. Metrics, logs, validation outputs, TensorBoard
@@ -26,7 +26,7 @@
 #   MASK=/data/ssl4polyps/checkpoints_v3/classification/cv_mask/M_224.npy WORKER=0 NWORKERS=2 GPU=0 scripts/run_cv_mask_s2.sh &
 #   MASK=... WORKER=1 NWORKERS=2 GPU=1 scripts/run_cv_mask_s2.sh
 # Variables: MASK MODELS LRS REPS FOLDS PRIMARY OUT LINK_INTO REPORT_ROOT GPU WORKER NWORKERS PYTHON
-#            MIN_FREE_GB SELF_PRUNE_GB PRUNE_VALAUROC
+#            MIN_FREE_GB PRUNE SELF_PRUNE_GB PRUNE_VALAUROC
 set -euo pipefail
 cd "$(dirname "$0")/.."
 REPO=$(pwd -P)
@@ -44,7 +44,7 @@ REPORT_ROOT=${REPORT_ROOT:-$OUT/reporting_inputs}
 GPU=${GPU:-0}; WORKER=${WORKER:-0}; NWORKERS=${NWORKERS:-1}
 SEEDS=(47 29 13)
 KINDS=(robustness robustness_valauroc phase3 phase3_valauroc)
-MIN_FREE_GB=${MIN_FREE_GB:-5}; SELF_PRUNE_GB=${SELF_PRUNE_GB:-8}; PRUNE_VALAUROC=${PRUNE_VALAUROC:-0}
+MIN_FREE_GB=${MIN_FREE_GB:-5}; SELF_PRUNE_GB=${SELF_PRUNE_GB:-8}; PRUNE_VALAUROC=${PRUNE_VALAUROC:-0}; PRUNE=${PRUNE:-0}
 mkdir -p "$OUT"
 declare -A LR_SOURCE=([ssl_colon_s2]=ssl_colon_s0 [ssl_imnet_99k_s2]=ssl_imnet_99k_s0 [ssl_colon_rcp_s2]=ssl_colon_rcp_s0 [ssl_imnet_99k_rcp_s2]=ssl_imnet_99k_rcp_s0)
 export CUDA_VISIBLE_DEVICES=$GPU CUBLAS_WORKSPACE_CONFIG=:4096:8 PYTHONUNBUFFERED=1
@@ -143,6 +143,7 @@ for r in $REPS; do
       # disk: both kept rates are evaluated; prune the other candidates (never the inherited run)
       inh_run=$(readlink -f "$base/lr$inh"); self_real=$(readlink -f "$self_run")
       for c in "${cands[@]}"; do
+        [ "$PRUNE" = 1 ] || break
         cr=$(readlink -f "$c")
         if [ "$cr" = "$inh_run" ]; then continue; fi
         if [ "$cr" = "$self_real" ]; then

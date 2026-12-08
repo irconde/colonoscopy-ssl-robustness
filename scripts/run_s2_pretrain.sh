@@ -13,8 +13,9 @@
 # Checkpoints: SAVE_EPOCHS=100 KEEP_LAST=1 KEEP_EVERY=100 (plus the 15-minute saves for resuming), so during
 # training the run keeps checkpoint-99/199/299.pth and its newest checkpoint; checkpoint-399.pth is always
 # written (last epoch). When a run has finished, checkpoint-399.pth is verified (it loads on CPU, holds the
-# model weights and epoch 399) and its SHA-256 written to <run>/checkpoint-399.sha256; only then are that
-# run's own checkpoint-99/199/299.pth deleted (recorded in launch_record.txt). Disk guard: a run is not
+# model weights and epoch 399) and its SHA-256 written to <run>/checkpoint-399.sha256. Checkpoints 99, 199
+# and 299 are kept unless DELETE_INTERMEDIATE=1 (default 0), which deletes that run's own
+# checkpoint-99/199/299.pth after the verification (recorded in launch_record.txt). Disk guard: a run is not
 # started (or resumed) when the filesystem of $PRE has less than MIN_FREE_GB (default 5) GB free.
 #
 #   WAVE=1 scripts/run_s2_pretrain.sh     baseline pair: SSL-Colon on GPU_COLON (default 1), ImageNet on GPU_IMNET (default 0)
@@ -23,7 +24,7 @@
 #   WAVE=link                             after training: symbolic links in $PRETRAINED and SHA-256 in the four
 #                                         model configs (replaces the PENDING placeholder); does not commit
 # Resumable: a run with checkpoint-399.pth is skipped; otherwise it resumes from its newest checkpoint.
-# Variables: WAVE GPU_COLON GPU_IMNET PRE HK IN2 PYPRE PRETRAINED MIN_FREE_GB
+# Variables: WAVE GPU_COLON GPU_IMNET PRE HK IN2 PYPRE PRETRAINED MIN_FREE_GB DELETE_INTERMEDIATE
 set -euo pipefail
 cd "$(dirname "$0")/.."
 REPO=$(pwd -P)
@@ -35,6 +36,7 @@ IN2=${IN2:-/home/irconde/workspace/data/imagenet_matched_99417_s2}
 PRETRAINED=${PRETRAINED:-checkpoints/pretrained/vit_b}
 LOG=$PRE/s2_pretrain.log
 MIN_FREE_GB=${MIN_FREE_GB:-5}
+DELETE_INTERMEDIATE=${DELETE_INTERMEDIATE:-0}
 # This tree's package, not the editable install of the environment (which may point at another checkout).
 export PYTHONPATH="$REPO/src${PYTHONPATH:+:$PYTHONPATH}"
 say() { echo "$(date -u +%FT%TZ) $*" | tee -a "$LOG"; }
@@ -53,6 +55,7 @@ PY
   sha=$(sha256sum "$ck" | cut -d' ' -f1)
   echo "$sha  checkpoint-399.pth" > "$run/checkpoint-399.sha256"
   say "$(basename "$run") checkpoint-399.pth verified, sha256 $sha"
+  [ "$DELETE_INTERMEDIATE" = 1 ] || return 0
   for f in 99 199 299; do
     if [ -e "$run/ckpts/ckpts/checkpoint-$f.pth" ]; then
       rm "$run/ckpts/ckpts/checkpoint-$f.pth"

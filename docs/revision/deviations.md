@@ -164,14 +164,13 @@ Each entry: date, what, why. Entries are appended, never edited.
     checkpoints of epochs 99, 199, 299 and 399 (`SAVE_EPOCHS=100 KEEP_LAST=1 KEEP_EVERY=100`, plus the
     15-minute saves used only to resume), and the clean-up of old checkpoints orders them by epoch number
     instead of by file name (the file-name order could remove the newest checkpoint). Neither changes the
-    training; the epoch-399 checkpoint used for fine-tuning is always written, and once it has been verified
-    (it loads, epoch 399) and its SHA-256 recorded, the run's checkpoints 99, 199 and 299 are deleted. Fine-tuning: masked grid
+    training; the epoch-399 checkpoint used for fine-tuning is always written and is verified (it loads,
+    epoch 399) and its SHA-256 recorded before use. Fine-tuning: masked grid
     only (no unmasked s2 cells), all three candidate rates per cell; the rate selected in the primary grid
     for the s0 run of the arm is used for the main s2 sensitivity (as s1 inherits it), and the rate with the
-    lowest masked validation loss is reported as a further sensitivity (`<model>_self`). After both are
-    evaluated, the model weights of the third candidate are deleted (and those of the self-selected one if
-    the disk is short), and the best-validation-AUROC weights of the kept runs are deleted once both of
-    their evaluations are written (`PRUNE_VALAUROC=1`); the best-validation-loss weights of the inherited
-    run are kept. Metrics, validation outputs, logs and evaluation outputs of all candidates are kept. Code: four model
+    lowest masked validation loss is reported as a further sensitivity (`<model>_self`). No s2 file is
+    deleted: the pretraining runs keep checkpoints 99, 199, 299 and 399, and the masked grid keeps the
+    weights, metrics, validation outputs, logs and evaluation outputs of all three candidates of every cell
+    (the deletion options of the launchers, `DELETE_INTERMEDIATE`, `PRUNE` and `PRUNE_VALAUROC`, are off). Code: four model
     configs `ssl_*_s2`, `scripts/run_cv_mask_s2.sh`, LR_SOURCE entries for s2, and a `--runs` option of the
     analysis scripts whose default (s0,s1) reproduces their existing outputs. No registered plan changes.
