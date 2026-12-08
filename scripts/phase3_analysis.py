@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Phase 3 analysis (docs/revision/phase3_plan.md, tag phase3-plan-v1).
 
+--runs (default s0,s1) sets the pretraining runs of the SSL arms; with s0,s1 the outputs are the registered ones.
+
 Reads the per-frame outputs of the Phase 2 robustness evaluations (robustness, robustness_valauroc)
 and of the Phase 3 evaluations (phase3, phase3_valauroc, polypgen) under --cv, joins them row by row
 with their packs, and writes CSV tables to --out:
@@ -10,7 +12,8 @@ with their packs, and writes CSV tables to --out:
   h3r_recipe.csv               H3-R (+ the s1 check and valauroc sensitivity)
   h3e_domain_normpix.csv       H3-E
   h3o_occluder.csv             H3-O and the domain contrasts with the alternative occluders
-  run_to_run.csv               s0 - s1 differences of the same corpus per family
+  run_to_run.csv               differences between the runs of the same corpus per family (s0 - s1, ...)
+  between_run_sd.csv           spread of the runs of each arm (SD of run means; mean per-cell SD)
   decomposition.csv            section 5: N_eff, C_eff, T_eff per encoder (+ decision)
   coverage_strata.csv          section 5: recall retention per stratum and severity, F1 retention
   fpr_fills.csv                false-positive rate of negatives per occluder and severity
@@ -25,7 +28,7 @@ from __future__ import annotations
 
 import argparse
 import sys
-from itertools import product
+from itertools import combinations, product
 from pathlib import Path
 
 import numpy as np
@@ -44,8 +47,35 @@ CELLS = ([tuple(int(x) for x in c.split(":")) for c in os.environ["PHASE3_TEST_C
          if os.environ.get("PHASE3_TEST_CELLS") else [(r, k) for r in range(3) for k in range(5)])
 SEEDS = {0: 47, 1: 29, 2: 13}
 MARGIN, RATIO, N_BOOT = 0.02, 40.0 / 120.0, 2000
-MODELS = ["sup_in1k", "sup_imnet", "ssl_imnet", "ssl_imnet_99k_s0", "ssl_imnet_99k_s1", "ssl_colon_s0",
-          "ssl_colon_s1", "ssl_colon_ssl4gie", "ssl_colon_np", "ssl_imnet_99k_np"]
+# Pretraining runs of each SSL arm entering the contrasts ("every pairing" rule, deviation 3). The
+# registered analyses use ("s0", "s1"); set_runs() (or --runs in the scripts) adds e.g. "s2" (deviation 20).
+RUNS = ("s0", "s1")
+
+
+def runs_of(arm: str) -> list:
+    """Model keys of the pretraining runs of an SSL arm, e.g. runs_of("ssl_colon") -> ["ssl_colon_s0", ...]."""
+    return [f"{arm}_{run}" for run in RUNS]
+
+
+def build_models() -> list:
+    return (["sup_in1k", "sup_imnet", "ssl_imnet"] + runs_of("ssl_imnet_99k") + runs_of("ssl_colon")
+            + ["ssl_colon_ssl4gie", "ssl_colon_np", "ssl_imnet_99k_np"])
+
+
+def set_runs(runs) -> None:
+    global RUNS, MODELS
+    RUNS = tuple(runs)
+    MODELS = build_models()
+
+
+def parse_runs(text: str) -> tuple:
+    runs = tuple(x.strip() for x in text.split(",") if x.strip())
+    if len(runs) < 2 or len(set(runs)) != len(runs):
+        raise SystemExit(f"--runs {text!r}: give at least two distinct runs, e.g. s0,s1,s2")
+    return runs
+
+
+MODELS = build_models()
 SEV = ["0p05", "0p10", "0p20"]
 FAMILIES = {
     # Phase 2
@@ -118,9 +148,38 @@ def agreement(df, keys):
     return g.rename("claimed").reset_index()
 
 
+def run_pairs(arms):
+    """(a, b) model pairs of the same arm for every pair of runs, arm by arm (s0-s1, s0-s2, s1-s2, ...)."""
+    return [(f"{arm}_{a}", f"{arm}_{b}") for arm in arms for a, b in combinations(RUNS, 2)]
+
+
+def between_run_sd(values, regime, arms, families, kind_label=""):
+    """Spread of the pretraining runs of each arm: per family, the mean degradation of every run (over the
+    cells), the SD of those run means (ddof 1) and the mean over cells of the per-cell SD across runs."""
+    rows = []
+    for arm in arms:
+        models = [m for m in runs_of(arm) if all((regime, m, r, k) in values for r, k in CELLS)]
+        if len(models) < 2:
+            continue
+        for fam in families:
+            d = np.vstack([deg(values, regime, m, FAMILIES[fam]) for m in models])  # runs x cells
+            run_means = d.mean(axis=1)
+            row = {"regime": regime, "arm": arm, "family": fam, "runs": " ".join(m[len(arm) + 1:] for m in models),
+                   "n_runs": len(models), "mean_over_runs": float(run_means.mean()),
+                   "sd_between_run_means": float(run_means.std(ddof=1)),
+                   "range_run_means": float(run_means.max() - run_means.min()),
+                   "mean_cellwise_sd": float(d.std(axis=0, ddof=1).mean())}
+            for m, x in zip(models, run_means):
+                row[f"mean_{m[len(arm) + 1:]}"] = float(x)
+            if kind_label:
+                row = {"checkpoint": kind_label, **row}
+            rows.append(row)
+    return pd.DataFrame(rows)
+
+
 def h3d(values, regime, label, families):
     rows = []
-    for s, t in product(["ssl_colon_s0", "ssl_colon_s1"], ["ssl_imnet_99k_s0", "ssl_imnet_99k_s1"]):
+    for s, t in product(runs_of("ssl_colon"), runs_of("ssl_imnet_99k")):
         for fam in families:
             tags = FAMILIES[fam]
             dc = deg(values, regime, s, tags)
@@ -308,7 +367,9 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--cv", type=Path, default=ROOT / "checkpoints" / "classification" / "cv")
     parser.add_argument("--out", type=Path, default=ROOT / "docs" / "revision" / "phase3")
+    parser.add_argument("--runs", default="s0,s1", help="pretraining runs of the SSL arms (default s0,s1)")
     args = parser.parse_args()
+    set_runs(parse_runs(args.runs))
     args.out.mkdir(parents=True, exist_ok=True)
     rng = np.random.default_rng(20261201)
 
@@ -345,9 +406,9 @@ def main() -> int:
 
     # H3-D (+ full, + valauroc)
     d = [h3d(v, "geo", "H3-D [C] geo", NEW)]
-    if have(v, "full", ["ssl_colon_s0", "ssl_colon_s1", "ssl_imnet_99k_s0", "ssl_imnet_99k_s1", "sup_in1k"]):
+    if have(v, "full", runs_of("ssl_colon") + runs_of("ssl_imnet_99k") + ["sup_in1k"]):
         d.append(h3d(v, "full", "[S] full regime", NEW))
-    if have(vs, "geo", ["ssl_colon_s0", "ssl_colon_s1", "ssl_imnet_99k_s0", "ssl_imnet_99k_s1", "sup_in1k"]):
+    if have(vs, "geo", runs_of("ssl_colon") + runs_of("ssl_imnet_99k") + ["sup_in1k"]):
         d.append(h3d(vs, "geo", "[S] valauroc checkpoints", NEW))
     d = pd.concat(d, ignore_index=True)
     d.to_csv(args.out / "h3d_domain.csv", index=False)
@@ -355,7 +416,8 @@ def main() -> int:
 
     # H3-R (+ s1 check, + valauroc)
     rr = []
-    for label, vals, ref in (("H3-R [C]", v, "s0"), ("[S] vs s1", v, "s1"), ("[S] valauroc checkpoints", vs, "s0")):
+    checks = [("H3-R [C]", v, RUNS[0])] + [(f"[S] vs {run}", v, run) for run in RUNS[1:]] + [("[S] valauroc checkpoints", vs, RUNS[0])]
+    for label, vals, ref in checks:
         rows = []
         for corpus, np_m, base in (("HyperKvasir", "ssl_colon_np", "ssl_colon"), ("ImageNet-99k", "ssl_imnet_99k_np", "ssl_imnet_99k")):
             if not have(vals, "geo", [np_m, f"{base}_{ref}"]):
@@ -388,12 +450,14 @@ def main() -> int:
 
     # run-to-run
     rows = []
-    for a, b in (("ssl_colon_s0", "ssl_colon_s1"), ("ssl_imnet_99k_s0", "ssl_imnet_99k_s1")):
+    for a, b in run_pairs(["ssl_colon", "ssl_imnet_99k"]):
         for fam in NEW + ["occ_mean", "occ_mucosa"]:
             res = paired_test(deg(v, "geo", a, FAMILIES[fam]) - deg(v, "geo", b, FAMILIES[fam]), test_train_ratio=RATIO, margin=MARGIN)
             rows.append({"pair": f"{a} - {b}", "family": fam, "mean_delta": res.mean, "se_corrected": res.se,
                          "abs_mean_over_margin": abs(res.mean) / MARGIN})
     pd.DataFrame(rows).to_csv(args.out / "run_to_run.csv", index=False)
+    between_run_sd(v, "geo", ["ssl_colon", "ssl_imnet_99k"], NEW + ["occlusion", "blur", "occ_mean", "occ_mucosa"]
+                   ).to_csv(args.out / "between_run_sd.csv", index=False)
 
     # descriptive
     rows = []
