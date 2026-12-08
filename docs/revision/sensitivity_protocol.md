@@ -109,3 +109,13 @@ inherited rate is the S-a run, linked and not retrained, and so are its evaluati
 contrasts with these s1 runs and the S-a s0 and SUP-IN1k runs, and reports the s1 selection counts next
 to those of s0. The comparison with S-a measures how much the inherited rate contributes to the
 difference between the two pretraining runs of a corpus. It is descriptive and changes no claim.
+
+s1 self-selection for the SSL4GIE-recipe runs, unmasked primary grid (added 2026-12-08). The largest
+difference between the two pretraining runs of a corpus and recipe is SSL-ImNet-99k-rcp s0 - s1 under
+bc_ext (0.046, 2.3 times the equivalence margin), measured on the unmasked primary grid. There each rcp s1
+run also trains at the two primary candidate rates it did not use, with the training call of
+`run_cv_grid.sh`, and selects its own rate by the lowest validation loss
+(`scripts/run_rcp_s1self.sh`, output `checkpoints/classification/cv_rcp_s1self`); the run at the inherited
+rate is the primary run, linked. `scripts/rcp_s1self_analysis.py` reports the s1 selection, the s0 - s1
+differences in mean degradation per family with the inherited and the self-selected s1 runs, and the H3-B1
+domain contrasts of `recipe_analysis.py` with either set. It is descriptive and changes no claim.
