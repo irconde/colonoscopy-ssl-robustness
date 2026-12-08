@@ -11,13 +11,22 @@
 #   3. self-selected rate: the candidate with the lowest masked validation loss (scripts/best_val_loss.py).
 #      Kept in <OUT>/geo/r<r>/f<k>/<model>_self/ with the same layout (lr_source = self). When it equals the
 #      inherited rate its evaluations are symbolic links to those of step 2 (file dedup_of_inherited).
+#   4. disk: after the evaluations of both kept rates, the model checkpoints (*.pth) of the candidate that is
+#      neither the inherited nor the self-selected rate are deleted; the self-selected one is also deleted
+#      when it differs from the inherited one and the filesystem of OUT has less than SELF_PRUNE_GB (8) GB
+#      free. The inherited run always keeps its checkpoints. Metrics, logs, validation outputs, TensorBoard
+#      curves and evaluation outputs of every candidate are kept; each pruned run gets a PRUNED file and a
+#      line in <OUT>/logs/prune.log. PRUNE_VALAUROC=1 also deletes the best-validation-AUROC checkpoint of
+#      the kept runs after their evaluations (off by default).
+# Disk guard: no fine-tune is started while OUT has less than MIN_FREE_GB (5) GB free; the worker stops.
 # Resumable (DONE markers; DONE_S2 closes a cell). A cell already finished by run_cv_mask.sh (inherited rate
 # only) is reused. LINK_INTO=<dir> also links each <model> and <model>_self directory into
-# <dir>/geo/r<r>/f<k>/ (for OUT on another disk than the cv_mask tree read by the analyses).
+# <dir>/geo/r<r>/f<k>/ (so the analyses can read the s2 cells from the cv_mask tree of deviation 19).
 #
 #   MASK=/data/ssl4polyps/checkpoints_v3/classification/cv_mask/M_224.npy WORKER=0 NWORKERS=2 GPU=0 scripts/run_cv_mask_s2.sh &
 #   MASK=... WORKER=1 NWORKERS=2 GPU=1 scripts/run_cv_mask_s2.sh
 # Variables: MASK MODELS LRS REPS FOLDS PRIMARY OUT LINK_INTO REPORT_ROOT GPU WORKER NWORKERS PYTHON
+#            MIN_FREE_GB SELF_PRUNE_GB PRUNE_VALAUROC
 set -euo pipefail
 cd "$(dirname "$0")/.."
 REPO=$(pwd -P)
@@ -29,18 +38,33 @@ LRS=${LRS:-"0.00025 0.0005 0.001"}
 REPS=${REPS:-"0 1 2"}
 FOLDS=${FOLDS:-"0 1 2 3 4"}
 PRIMARY=${PRIMARY:-checkpoints/classification/cv}
-OUT=${OUT:-/data/ssl4polyps/checkpoints_v3/classification/cv_mask}
+OUT=${OUT:-/data/ssl4polyps/checkpoints_v3/classification/cv_mask_s2}
 LINK_INTO=${LINK_INTO:-}
 REPORT_ROOT=${REPORT_ROOT:-$OUT/reporting_inputs}
 GPU=${GPU:-0}; WORKER=${WORKER:-0}; NWORKERS=${NWORKERS:-1}
 SEEDS=(47 29 13)
 KINDS=(robustness robustness_valauroc phase3 phase3_valauroc)
+MIN_FREE_GB=${MIN_FREE_GB:-5}; SELF_PRUNE_GB=${SELF_PRUNE_GB:-8}; PRUNE_VALAUROC=${PRUNE_VALAUROC:-0}
+mkdir -p "$OUT"
 declare -A LR_SOURCE=([ssl_colon_s2]=ssl_colon_s0 [ssl_imnet_99k_s2]=ssl_imnet_99k_s0 [ssl_colon_rcp_s2]=ssl_colon_rcp_s0 [ssl_imnet_99k_rcp_s2]=ssl_imnet_99k_rcp_s0)
 export CUDA_VISIBLE_DEVICES=$GPU CUBLAS_WORKSPACE_CONFIG=:4096:8 PYTHONUNBUFFERED=1
 TRAIN=(-m colonoscopy_ssl_robustness.classification.train_classification --roots data/roots.json)
 MASK_ARGS=(--viewport-mask "$MASK")
 
+free_gb() { df --output=avail -B1G "$OUT" | tail -1 | tr -d ' '; }
+plog() { mkdir -p "$OUT/logs"; echo "$(date -u +%FT%TZ) $*" | tee -a "$OUT/logs/prune.log"; }
+prune() { # run_dir pattern reason: delete the matching model checkpoints of one of our own s2 runs
+  local run=$1 pat=$2 why=$3 f n=0
+  while IFS= read -r -d '' f; do
+    echo "$(date -u +%FT%TZ) $(stat -c %s "$f" 2>/dev/null || echo link) $f ($why)" >> "$run/PRUNED"
+    rm -f "$f"; n=$((n + 1))
+  done < <(find "$run" \( -type f -o -type l \) -name "$pat" -print0)
+  [ "$n" -gt 0 ] && plog "pruned $n file(s) in $run: $why (free $(free_gb) GB)"
+  return 0
+}
 train() { # out_dir exp model seed lr
+  local free; free=$(free_gb)
+  if [ "$free" -lt "$MIN_FREE_GB" ]; then echo "$(date -u +%FT%TZ) only $free GB free on $OUT (< $MIN_FREE_GB): not starting $1" >&2; exit 3; fi
   rm -rf "$1"; mkdir -p "$1"   # no optimizer state: never resume a partial fine-tune
   "$PYTHON" "${TRAIN[@]}" --exp-config "$2" --model-key "$3" --seed "$4" \
     --override augmentation=geo --override "lr=$5" --override save_optimizer_state=false \
@@ -58,7 +82,9 @@ evaluate() { # out_dir exp model seed parent_ckpt report_subdir
 }
 best_ckpt() { find "$1" -name "*_SUN*_s${2}.pth" -o -name "*_s${2}.pth" | grep -v valauroc | head -1; }
 evaluate_all() { # dir run model seed r k report_prefix
-  local dir=$1 run=$2 model=$3 seed=$4 r=$5 k=$6 pre=$7 ckpt sec
+  local dir=$1 run=$2 model=$3 seed=$4 r=$5 k=$6 pre=$7 ckpt sec kind done=1
+  for kind in "${KINDS[@]}"; do [ -e "$dir/$kind/DONE" ] || done=0; done
+  [ "$done" = 1 ] && return 0   # (checkpoints may have been pruned after these evaluations)
   ckpt=$(best_ckpt "$run" "$seed"); sec=$(find "$run" -name "*_valauroc.pth" | head -1)
   [ -n "$ckpt" ] && [ -n "$sec" ] || { echo "checkpoints missing in $run" >&2; exit 1; }
   evaluate "$dir/robustness" "exp/cv_robustness_r${r}_f${k}.yaml" "$model" "$seed" "$ckpt" "$pre/robustness"
@@ -114,6 +140,22 @@ for r in $REPS; do
       fi
       echo "$(date -u +%FT%TZ) r$r f$k $model inherited=$inh self=$self_lr"
       touch "$self/DONE"
+      # disk: both kept rates are evaluated; prune the other candidates (never the inherited run)
+      inh_run=$(readlink -f "$base/lr$inh"); self_real=$(readlink -f "$self_run")
+      for c in "${cands[@]}"; do
+        cr=$(readlink -f "$c")
+        if [ "$cr" = "$inh_run" ]; then continue; fi
+        if [ "$cr" = "$self_real" ]; then
+          free=$(free_gb)
+          if [ "$free" -lt "$SELF_PRUNE_GB" ]; then prune "$c" "*.pth" "self-selected rate $self_lr, evaluated; only $free GB free (< $SELF_PRUNE_GB)"; fi
+          continue
+        fi
+        prune "$c" "*.pth" "candidate rate neither inherited ($inh) nor self-selected ($self_lr)"
+      done
+      if [ "$PRUNE_VALAUROC" = 1 ]; then
+        prune "$inh_run" "*_valauroc.pth" "PRUNE_VALAUROC=1, evaluated"
+        if [ "$self_real" != "$inh_run" ]; then prune "$self_real" "*_valauroc.pth" "PRUNE_VALAUROC=1, evaluated"; fi
+      fi
       link_into "$base" "$r" "$k" "$model"; link_into "$self" "$r" "$k" "${model}_self"
       touch "$base/DONE_S2"
     done
