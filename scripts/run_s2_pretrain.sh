@@ -10,7 +10,9 @@
 # The ImageNet subset (scripts/make_imagenet_subset.py --seed 2, list data/mae_lists/imagenet_99k_seed2.txt) is
 # shared by the two ImageNet runs. Every run goes through scripts/pretrain/launch_mae.sh (the s0/s1 baseline
 # runs used the per-run launch.sh of the original code; the logged arguments are the same).
-# Checkpoints: SAVE_EPOCHS=100 KEEP_LAST=1 KEEP_EVERY=100 (plus the 15-minute saves for resuming), so during
+# Checkpoints: SAVE_EPOCHS=100 KEEP_LAST=$S2_KEEP_LAST KEEP_EVERY=100 (plus the 15-minute saves for resuming). S2_KEEP_LAST
+# is 2 (it was 1 before the power cut of 2026-12-09): with a corrupt checkpoint of a later epoch left in the folder,
+# KEEP_LAST=1 would keep only that file and delete each new resume point. So during
 # training the run keeps checkpoint-99/199/299.pth and its newest checkpoint; checkpoint-399.pth is always
 # written (last epoch). When a run has finished, checkpoint-399.pth is verified (it loads on CPU, holds the
 # model weights and epoch 399) and its SHA-256 written to <run>/checkpoint-399.sha256. Checkpoints 99, 199
@@ -23,7 +25,8 @@
 #   WAVE=all                              wave 1 then wave 2
 #   WAVE=link                             after training: symbolic links in $PRETRAINED and SHA-256 in the four
 #                                         model configs (replaces the PENDING placeholder); does not commit
-# Resumable: a run with checkpoint-399.pth is skipped; otherwise it resumes from its newest checkpoint.
+# Resumable: a run with checkpoint-399.pth is skipped; otherwise it resumes from its newest checkpoint that loads
+# (by epoch number; corrupt or truncated files are skipped and left in place).
 # Variables: WAVE GPU_COLON GPU_IMNET PRE HK IN2 PYPRE PRETRAINED MIN_FREE_GB DELETE_INTERMEDIATE
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -37,10 +40,24 @@ PRETRAINED=${PRETRAINED:-checkpoints/pretrained/vit_b}
 LOG=$PRE/s2_pretrain.log
 MIN_FREE_GB=${MIN_FREE_GB:-5}
 DELETE_INTERMEDIATE=${DELETE_INTERMEDIATE:-0}
+S2_KEEP_LAST=${S2_KEEP_LAST:-2}
 # This tree's package, not the editable install of the environment (which may point at another checkout).
 export PYTHONPATH="$REPO/src${PYTHONPATH:+:$PYTHONPATH}"
 say() { echo "$(date -u +%FT%TZ) $*" | tee -a "$LOG"; }
 free_gb() { df --output=avail -B1G "$1" | tail -1 | tr -d ' '; }
+
+latest_valid() { # run: newest checkpoint (by epoch number) that loads and holds its own epoch; corrupt ones
+  # (e.g. a file truncated by a power cut) are skipped, left in place and reported
+  local run=$1 f ep
+  for f in $(ls "$run"/ckpts/ckpts/checkpoint-*.pth 2>/dev/null | sed -E 's/.*checkpoint-([0-9]+)\.pth$/\1 &/' | sort -rn | cut -d' ' -f2-); do
+    ep=$(basename "$f" .pth); ep=${ep#checkpoint-}
+    if "$PYPRE" -c "import sys, torch; ck = torch.load(sys.argv[1], map_location='cpu', weights_only=False); assert int(ck['epoch']) == int(sys.argv[2]) and 'model' in ck and 'optimizer' in ck" "$f" "$ep" 2>/dev/null; then
+      echo "$f"; return 0
+    fi
+    say "$(basename "$run"): $(basename "$f") does not load (corrupt or truncated); skipped, left in place" >&2
+  done
+  return 0
+}
 
 finalize() { # run: verify checkpoint-399.pth, record its SHA-256, then delete this run's checkpoint-99/199/299
   local run=$1 ck=$1/ckpts/ckpts/checkpoint-399.pth sha f
@@ -81,10 +98,10 @@ pretrain() { # run corpus recipe gpu; corpus "flat:<dir>" = folder of images, wr
     rcp)  env=(NORM_PIX=1 ACCUM=6 BLR=1.5e-4 LR=4.5e-4) ;;
     *) echo "unknown recipe $recipe" >&2; return 1 ;;
   esac
-  local resume=""; resume=$(ls -t "$run"/ckpts/ckpts/checkpoint-*.pth 2>/dev/null | head -1 || true)
-  echo "start $(date -u +%FT%TZ) commit $(git rev-parse HEAD) dirty=$(git status --porcelain --untracked-files=no | wc -l) recipe $recipe ${env[*]} SAVE_EPOCHS=100 KEEP_LAST=1 KEEP_EVERY=100 seed 2 gpu $gpu corpus $corpus resume ${resume:-none} PYTHONPATH=$PYTHONPATH" >> "$run/launch_record.txt"
+  local resume=""; resume=$(latest_valid "$run") || return 1
+  echo "start $(date -u +%FT%TZ) commit $(git rev-parse HEAD) dirty=$(git status --porcelain --untracked-files=no | wc -l) recipe $recipe ${env[*]} SAVE_EPOCHS=100 KEEP_LAST=$S2_KEEP_LAST KEEP_EVERY=100 seed 2 gpu $gpu corpus $corpus resume ${resume:-none} PYTHONPATH=$PYTHONPATH" >> "$run/launch_record.txt"
   say "$1 start (recipe $recipe, gpu $gpu, resume ${resume:-none})"
-  env "${env[@]}" PYTHON="$PYPRE" SAVE_EPOCHS=100 KEEP_LAST=1 KEEP_EVERY=100 RESUME="$resume" \
+  env "${env[@]}" PYTHON="$PYPRE" SAVE_EPOCHS=100 KEEP_LAST=$S2_KEEP_LAST KEEP_EVERY=100 RESUME="$resume" \
     scripts/pretrain/launch_mae.sh "$corpus" 2 "$run" "$gpu" >> "$run/train.log" 2>&1
   [ -e "$run/ckpts/ckpts/checkpoint-399.pth" ] || { say "$1 ended without checkpoint-399.pth"; return 1; }
   say "$1 finished: $run/ckpts/ckpts/checkpoint-399.pth"

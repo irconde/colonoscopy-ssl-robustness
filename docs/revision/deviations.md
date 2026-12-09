@@ -171,6 +171,14 @@ Each entry: date, what, why. Entries are appended, never edited.
     lowest masked validation loss is reported as a further sensitivity (`<model>_self`). No s2 file is
     deleted: the pretraining runs keep checkpoints 99, 199, 299 and 399, and the masked grid keeps the
     weights, metrics, validation outputs, logs and evaluation outputs of all three candidates of every cell
-    (the deletion options of the launchers, `DELETE_INTERMEDIATE`, `PRUNE` and `PRUNE_VALAUROC`, are off). Code: four model
+    (the deletion options of the launchers, `DELETE_INTERMEDIATE`, `PRUNE` and `PRUNE_VALAUROC`, are off).
+    Power cut, 2026-12-09 (about 08:36 CET), during wave 1 (baseline s2 runs). Both runs were resumed from
+    their newest checkpoint that loads: SSL-Colon s2 from the end of epoch 299 (its newest file,
+    checkpoint-378, was truncated by the cut; it is left in place and skipped), SSL-ImNet-99k s2 from
+    checkpoint-353, a 15-minute save written during epoch 353, so training restarts at epoch 354 and the
+    remaining iterations of epoch 353 are not run. After a resume the data order and random state are not
+    those of an uninterrupted run, and the train log repeats the epochs run again. From the resume on, the
+    s2 runs keep the two newest checkpoints instead of one (`KEEP_LAST=2`), so the corrupt file cannot
+    displace the newest resume point; this changes retention only. Code: four model
     configs `ssl_*_s2`, `scripts/run_cv_mask_s2.sh`, LR_SOURCE entries for s2, and a `--runs` option of the
     analysis scripts whose default (s0,s1) reproduces their existing outputs. No registered plan changes.
