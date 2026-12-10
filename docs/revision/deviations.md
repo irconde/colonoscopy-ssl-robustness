@@ -183,3 +183,8 @@ Each entry: date, what, why. Entries are appended, never edited.
     displace the newest resume point; this changes retention only. Code: four model
     configs `ssl_*_s2`, `scripts/run_cv_mask_s2.sh`, LR_SOURCE entries for s2, and a `--runs` option of the
     analysis scripts whose default (s0,s1) reproduces their existing outputs. No registered plan changes.
+
+21. **2026-12-10, clarification of entry 19.** "Raised in review" in entry 19 means an internal review: the
+    viewport mask was found during a check of the preprocessing prompted by a colleague who reviewed the
+    revised manuscript (not one of the journal's reviewers), as in entries 17 and 18. No code,
+    configuration or registered plan changes.
