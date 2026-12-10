@@ -7,6 +7,6 @@ model:
   # Deviation 20 (post hoc): third pretraining run. The checkpoint is linked and its SHA-256 recorded by
   # WAVE=link scripts/run_s2_pretrain.sh after training; until then the placeholder makes fine-tuning fail.
   checkpoint: checkpoints/pretrained/vit_b/mae_imagenet99k_s2.pth
-  checkpoint_sha256: PENDING_S2_PRETRAINING
+  checkpoint_sha256: 3c2f026a20268d314967ad897f7b012c807c35643c8a61e87b26154bfab520b3
   frozen: false
   ss_framework: mae
