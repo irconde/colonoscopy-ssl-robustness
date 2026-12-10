@@ -174,7 +174,8 @@ Each entry: date, what, why. Entries are appended, never edited.
     (the deletion options of the launchers, `DELETE_INTERMEDIATE`, `PRUNE` and `PRUNE_VALAUROC`, are off).
     Power cut, 2026-12-09 (about 08:36 CET), during wave 1 (baseline s2 runs). Both runs were resumed from
     their newest checkpoint that loads: SSL-Colon s2 from the end of epoch 299 (its newest file,
-    checkpoint-378, was truncated by the cut; it is left in place and skipped), SSL-ImNet-99k s2 from
+    checkpoint-378, was truncated by the cut; it was skipped, then overwritten when the resumed run
+    reached epoch 378 and removed by the run's checkpoint retention), SSL-ImNet-99k s2 from
     checkpoint-353, a 15-minute save written during epoch 353, so training restarts at epoch 354 and the
     remaining iterations of epoch 353 are not run. After a resume the data order and random state are not
     those of an uninterrupted run, and the train log repeats the epochs run again. From the resume on, the
