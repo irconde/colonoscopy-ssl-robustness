@@ -16,6 +16,9 @@
 # normalised pixel targets), the only change of the norm-pix runs. ACCUM, BLR and LR override the
 # gradient accumulation (per-step batch stays 128) and the learning rates; the recipe runs of Phase 3
 # (docs/revision/phase3_plan.md, section 7) use NORM_PIX=1 ACCUM=6 BLR=1.5e-4 LR=4.5e-4 (SSL4GIE arguments).
+# SAVE_EPOCHS, KEEP_LAST and KEEP_EVERY override --save-freq-epochs (10), --keep-last (5) and
+# --keep-every-n-epochs (50); they change which checkpoints stay on disk, not the training. The s2 runs
+# (scripts/run_s2_pretrain.sh) use SAVE_EPOCHS=100 KEEP_LAST=1 KEEP_EVERY=100: checkpoints 99, 199, 299, 399.
 set -euo pipefail
 if [ "$#" -lt 3 ]; then
   sed -n '2,15p' "$0"; exit 2
@@ -26,7 +29,7 @@ mkdir -p "$OUT_DIR"
 export CUDA_VISIBLE_DEVICES=$GPU CUBLAS_WORKSPACE_CONFIG=:4096:8 PYTHONUNBUFFERED=1
 EXTRA="--accum_iter ${ACCUM:-2} --warmup_epochs 40 --blr ${BLR:-1e-3} --lr ${LR:-0.001} --min_lr 0.0 --weight_decay 0.05"
 EXTRA="$EXTRA --mask_ratio 0.75 --input_size 224 --seed $SEED --num_workers 8 --pin_mem --precision amp"
-EXTRA="$EXTRA --save-freq-epochs 10 --save-freq-mins 15 --keep-last 5 --keep-every-n-epochs 50"
+EXTRA="$EXTRA --save-freq-epochs ${SAVE_EPOCHS:-10} --save-freq-mins 15 --keep-last ${KEEP_LAST:-5} --keep-every-n-epochs ${KEEP_EVERY:-50}"
 EXTRA="$EXTRA --device cuda --world_size 1 --local_rank -1 --dist_url env:// --start_epoch 0"
 if [ -n "${RESUME:-}" ]; then EXTRA="$EXTRA --resume $RESUME"; fi
 if [ "${NORM_PIX:-0}" = 1 ]; then EXTRA="$EXTRA --norm_pix_loss"; fi

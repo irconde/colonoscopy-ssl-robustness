@@ -9,12 +9,15 @@
 # restarts from scratch. Resumable at the level of runs and evaluations (DONE markers).
 #
 #   WORKER=0 NWORKERS=2 GPU=0 scripts/run_cv_mask.sh & WORKER=1 NWORKERS=2 GPU=1 scripts/run_cv_mask.sh
+# The s2 encoders (deviation 20) have no cell in the primary grid: they take the rate selected there for
+# the s0 run of their arm (LR_SOURCE, as s1 does in run_cv_grid.sh), and lr_source records it.
+# scripts/run_cv_mask_s2.sh adds the other candidate rates and the self-selected rate.
 # Variables: MASK MODELS REPS FOLDS PRIMARY OUT REPORT_ROOT GPU WORKER NWORKERS PYTHON
 set -euo pipefail
 cd "$(dirname "$0")/.."
 PYTHON=${PYTHON:-python}
 MASK=${MASK:?set MASK to the boolean 224x224 .npy}
-MODELS=${MODELS:-"sup_in1k sup_imnet ssl_imnet ssl_imnet_99k_s0 ssl_imnet_99k_s1 ssl_colon_s0 ssl_colon_s1 ssl_colon_ssl4gie ssl_colon_np ssl_imnet_99k_np ssl_colon_rcp_s0 ssl_colon_rcp_s1 ssl_imnet_99k_rcp_s0 ssl_imnet_99k_rcp_s1"}
+MODELS=${MODELS:-"sup_in1k sup_imnet ssl_imnet ssl_imnet_99k_s0 ssl_imnet_99k_s1 ssl_colon_s0 ssl_colon_s1 ssl_colon_ssl4gie ssl_colon_np ssl_imnet_99k_np ssl_colon_rcp_s0 ssl_colon_rcp_s1 ssl_imnet_99k_rcp_s0 ssl_imnet_99k_rcp_s1 ssl_colon_s2 ssl_imnet_99k_s2 ssl_colon_rcp_s2 ssl_imnet_99k_rcp_s2"}
 REPS=${REPS:-"0 1 2"}
 FOLDS=${FOLDS:-"0 1 2 3 4"}
 PRIMARY=${PRIMARY:-checkpoints/classification/cv}
@@ -25,6 +28,7 @@ SEEDS=(47 29 13)
 export CUDA_VISIBLE_DEVICES=$GPU CUBLAS_WORKSPACE_CONFIG=:4096:8 PYTHONUNBUFFERED=1
 TRAIN=(-m colonoscopy_ssl_robustness.classification.train_classification --roots data/roots.json)
 MASK_ARGS=(--viewport-mask "$MASK")
+declare -A LR_SOURCE=([ssl_colon_s2]=ssl_colon_s0 [ssl_imnet_99k_s2]=ssl_imnet_99k_s0 [ssl_colon_rcp_s2]=ssl_colon_rcp_s0 [ssl_imnet_99k_rcp_s2]=ssl_imnet_99k_rcp_s0)
 
 train() { # out_dir exp model seed lr
   rm -rf "$1"; mkdir -p "$1"   # no optimizer state: never resume a partial fine-tune
@@ -51,13 +55,16 @@ for r in $REPS; do
     for model in $MODELS; do
       base="$OUT/geo/r$r/f$k/$model"
       [ -e "$base/DONE" ] && continue
-      sel="$PRIMARY/geo/r$r/f$k/$model/selected_lr"
+      sel="$PRIMARY/geo/r$r/f$k/$model/selected_lr"; src=primary
+      if [ ! -e "$sel" ] && [ -n "${LR_SOURCE[$model]:-}" ]; then
+        src=${LR_SOURCE[$model]}; sel="$PRIMARY/geo/r$r/f$k/$src/selected_lr"
+      fi
       [ -e "$sel" ] || { echo "missing $sel" >&2; exit 1; }
       lr=$(cat "$sel"); run="$base/lr$lr"
       mkdir -p "$base"
       echo "$(date -u +%FT%TZ) r$r f$k $model lr=$lr"
       [ -e "$run/DONE" ] || train "$run" "exp/cv_finetune_r${r}_f${k}.yaml" "$model" "$seed" "$lr"
-      echo "$lr" > "$base/selected_lr"; echo "$run" > "$base/selected_run"; echo primary > "$base/lr_source"
+      echo "$lr" > "$base/selected_lr"; echo "$run" > "$base/selected_run"; echo "$src" > "$base/lr_source"
       ckpt=$(best_ckpt "$run" "$seed")
       sec=$(find "$run" -name "*_valauroc.pth" | head -1)
       [ -n "$ckpt" ] && [ -n "$sec" ] || { echo "checkpoints missing in $run" >&2; exit 1; }

@@ -6,11 +6,12 @@
 #   polypgen          PolypGen external pack, best-validation-loss weights (geo only)
 # Resumable (one marker per output). Workers share the grid by (repetition, fold) cell:
 #   WORKER=0 NWORKERS=2 GPU=0 scripts/run_phase3_eval.sh & WORKER=1 NWORKERS=2 GPU=1 scripts/run_phase3_eval.sh
+# The s2 encoders (deviation 20) are listed but have no Phase 2 cell in this grid, so they are skipped.
 # Variables: MODELS REGIMES REPS FOLDS OUT REPORT_ROOT GPU WORKER NWORKERS PYTHON POLYPGEN
 set -euo pipefail
 cd "$(dirname "$0")/.."
 PYTHON=${PYTHON:-python}
-MODELS=${MODELS:-"sup_in1k sup_imnet ssl_imnet ssl_imnet_99k_s0 ssl_imnet_99k_s1 ssl_colon_s0 ssl_colon_s1 ssl_colon_ssl4gie ssl_colon_np ssl_imnet_99k_np"}
+MODELS=${MODELS:-"sup_in1k sup_imnet ssl_imnet ssl_imnet_99k_s0 ssl_imnet_99k_s1 ssl_colon_s0 ssl_colon_s1 ssl_colon_ssl4gie ssl_colon_np ssl_imnet_99k_np ssl_colon_s2 ssl_imnet_99k_s2 ssl_colon_rcp_s2 ssl_imnet_99k_rcp_s2"}
 REGIMES=${REGIMES:-"geo full"}
 REPS=${REPS:-"0 1 2"}
 FOLDS=${FOLDS:-"0 1 2 3 4"}

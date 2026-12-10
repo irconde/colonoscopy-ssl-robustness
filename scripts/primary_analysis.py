@@ -10,7 +10,7 @@ import argparse
 import csv
 import json
 import sys
-from itertools import product
+from itertools import combinations, product
 from pathlib import Path
 
 import numpy as np
@@ -31,6 +31,12 @@ SECONDARY_FAMILIES = {
 MARGIN = 0.02
 RATIO = 40.0 / 120.0
 CELLS = [(r, k) for r in range(3) for k in range(5)]
+# Pretraining runs of the SSL arms (default: the registered s0 and s1; --runs adds e.g. s2, deviation 20).
+RUNS = ("s0", "s1")
+
+
+def runs_of(arm):
+    return [f"{arm}_{run}" for run in RUNS]
 
 
 def load(root: Path, regime: str, kind: str, metric: str = "auroc"):
@@ -101,7 +107,8 @@ def overall(rows):
 
 def run_to_run(values, families):
     out = []
-    for a, b in (("ssl_colon_s0", "ssl_colon_s1"), ("ssl_imnet_99k_s0", "ssl_imnet_99k_s1")):
+    pairs = [(f"{arm}_{a}", f"{arm}_{b}") for arm in ("ssl_colon", "ssl_imnet_99k") for a, b in combinations(RUNS, 2)]
+    for a, b in pairs:
         for fam, tags in families.items():
             res = paired_test(degradation(values, a, tags) - degradation(values, b, tags), test_train_ratio=RATIO, margin=MARGIN)
             out.append({"pair": f"{a} - {b}", "family": fam, "mean_delta": res.mean, "se_corrected": res.se, "p_two": res.p_two, "p_tost": res.p_tost, "abs_mean_over_margin": abs(res.mean) / MARGIN})
@@ -133,9 +140,14 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--inputs", type=Path, default=ROOT / "results" / "reporting_inputs" / "cv")
     parser.add_argument("--out", type=Path, default=ROOT / "results" / "cv_analysis")
+    parser.add_argument("--runs", default="s0,s1", help="pretraining runs of the SSL arms (default s0,s1)")
     args = parser.parse_args()
+    global RUNS
+    RUNS = tuple(x.strip() for x in args.runs.split(",") if x.strip())
+    if len(RUNS) < 2 or len(set(RUNS)) != len(RUNS):
+        raise SystemExit(f"--runs {args.runs!r}: give at least two distinct runs")
     args.out.mkdir(parents=True, exist_ok=True)
-    models = ["sup_in1k", "sup_imnet", "ssl_imnet", "ssl_imnet_99k_s0", "ssl_imnet_99k_s1", "ssl_colon_s0", "ssl_colon_s1", "ssl_colon_ssl4gie"]
+    models = ["sup_in1k", "sup_imnet", "ssl_imnet"] + runs_of("ssl_imnet_99k") + runs_of("ssl_colon") + ["ssl_colon_ssl4gie"]
     result = {}
     for regime, kind, label in (
         ("geo", "robustness", "primary"),
@@ -146,8 +158,8 @@ def main() -> int:
         missing = [(m, r, k) for m in models for r, k in CELLS if (m, r, k) not in values]
         if missing:
             raise SystemExit(f"{regime}/{kind}: missing cells {missing[:5]}")
-        rows = contrast_table(values, ["ssl_colon_s0", "ssl_colon_s1"], ["ssl_imnet_99k_s0", "ssl_imnet_99k_s1"], FAMILIES)
-        ssl4gie = contrast_table(values, ["ssl_colon_ssl4gie"], ["ssl_imnet_99k_s0", "ssl_imnet_99k_s1"], FAMILIES)
+        rows = contrast_table(values, runs_of("ssl_colon"), runs_of("ssl_imnet_99k"), FAMILIES)
+        ssl4gie = contrast_table(values, ["ssl_colon_ssl4gie"], runs_of("ssl_imnet_99k"), FAMILIES)
         result[label] = {
             "tests": rows,
             "overall": overall(rows),

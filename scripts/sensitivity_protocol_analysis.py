@@ -33,8 +33,22 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import phase3_analysis as p3  # noqa: E402
 
-MODELS = ["sup_in1k", "ssl_imnet_99k_s0", "ssl_imnet_99k_s1", "ssl_colon_s0", "ssl_colon_s1"]
-SELF_SELECTING = ["sup_in1k", "ssl_imnet_99k_s0", "ssl_colon_s0"]
+# Encoders of the primary contrasts for the pretraining runs p3.RUNS (default s0, s1; --runs, deviation 20).
+# The first run of each arm selects its own rate; the later runs ("s1 models") inherit it unless S1_SELF.
+MODELS: list = []
+SELF_SELECTING: list = []
+S1_MODELS: list = []
+
+
+def configure(runs) -> None:
+    global MODELS, SELF_SELECTING, S1_MODELS
+    p3.set_runs(runs)
+    MODELS = ["sup_in1k"] + p3.runs_of("ssl_imnet_99k") + p3.runs_of("ssl_colon")
+    SELF_SELECTING = ["sup_in1k", f"ssl_imnet_99k_{runs[0]}", f"ssl_colon_{runs[0]}"]
+    S1_MODELS = [f"{arm}_{run}" for run in runs[1:] for arm in ("ssl_imnet_99k", "ssl_colon")]
+
+
+configure(("s0", "s1"))
 PRIMARY_FAMILIES = ["occlusion", "blur"]
 KINDS = {"phase3": "best validation loss", "phase3_valauroc": "best validation AUROC"}
 
@@ -46,8 +60,6 @@ def best_metrics(run_dir: Path) -> dict:
         raise SystemExit(f"{run_dir}: expected one best-epoch metrics file, found {len(files)}")
     return json.loads(files[0].read_text())
 
-
-S1_MODELS = ["ssl_imnet_99k_s1", "ssl_colon_s1"]
 
 
 def self_selecting(arm: str, s1self: set) -> list[str]:
@@ -117,7 +129,9 @@ def main() -> int:
     parser.add_argument("--fallback", action="append", default=[],
                         help="NAME=BASE: arm NAME (s1 self-selected) takes its other encoders from arm BASE")
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--runs", default="s0,s1", help="pretraining runs of the SSL arms (default s0,s1)")
     args = parser.parse_args()
+    configure(p3.parse_runs(args.runs))
     args.out.mkdir(parents=True, exist_ok=True)
     arms = [("primary", args.primary)] + [(a.split("=", 1)[0], Path(a.split("=", 1)[1])) for a in args.arm]
     paths = dict(arms)

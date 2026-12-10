@@ -1,0 +1,12 @@
+model:
+  key: ssl_imnet_99k_s2
+  name: SSL-imnet-99k-s2
+  arch: vit_b
+  pretraining: ImageNet_self
+  # MAE ViT-B/16, class-stratified ImageNet-1k train subset of 99,417 images (subset seed 2), seed 2 (docs/revision/mae_runs.md)
+  # Deviation 20 (post hoc): third pretraining run. The checkpoint is linked and its SHA-256 recorded by
+  # WAVE=link scripts/run_s2_pretrain.sh after training; until then the placeholder makes fine-tuning fail.
+  checkpoint: checkpoints/pretrained/vit_b/mae_imagenet99k_s2.pth
+  checkpoint_sha256: 3c2f026a20268d314967ad897f7b012c807c35643c8a61e87b26154bfab520b3
+  frozen: false
+  ss_framework: mae

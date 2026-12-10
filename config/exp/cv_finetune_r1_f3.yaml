@@ -20,6 +20,10 @@ models:
 - model/ssl_imnet_99k_rcp_s0
 - model/ssl_imnet_99k_rcp_s1
 - model/sup_in1k_n05
+- model/ssl_colon_s2
+- model/ssl_imnet_99k_s2
+- model/ssl_colon_rcp_s2
+- model/ssl_imnet_99k_rcp_s2
 augmentation: full
 protocol:
   finetune: full
