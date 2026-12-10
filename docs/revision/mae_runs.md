@@ -60,8 +60,21 @@ keeping the checkpoints of epochs 99, 199, 299 and 399. The ImageNet s2 runs sha
 `scripts/make_imagenet_subset.py --seed 2` (`imagenet_99k_seed2.txt`, SHA-256
 9ef3874cc22067555149f825245ccadd3c4d7560ab15f680ef58148e6a23eb86; `subset_list.csv` SHA-256
 f6542ded45038787547830c41ceb234958a6ab585485d1786bc810f49f93d82b; 417 classes with 100 images and 583 with
-99). It shares 7,640 images with the seed-99417 subset and 7,746 with the seed-29 subset. Wall-clock, final
-loss and checkpoint SHA-256 are added when the runs finish.
+99). It shares 7,640 images with the seed-99417 subset and 7,746 with the seed-29 subset.
+
+| Encoder (config) | Run | Recipe | Wall-clock (training time) | Final train loss (epoch 399) | Checkpoint SHA-256 |
+|---|---|---|---|---|---|
+| SSL-colon-s2 (`ssl_colon_s2`) | `mae_sslcolon_r_s2` | runs 1-4 | 22 h 07 min (21 h 18 min)* | 0.0867 | f1ae656704e82354d3119255197ddf7eca144d62fdfa89b086a6fd1cd865b35c |
+| SSL-imnet-99k-s2 (`ssl_imnet_99k_s2`) | `mae_imnet_matched_s2` | runs 1-4 | 19 h 49 min (19 h 00 min)* | 0.2804 | 3c2f026a20268d314967ad897f7b012c807c35643c8a61e87b26154bfab520b3 |
+| SSL-colon-rcp-s2 (`ssl_colon_rcp_s2`) | `mae_hyperkvasir_rcp_s2` | recipe runs | 18 h 27 min | 0.1605 | 58d844474b5654eb1367bc7e0afb103f38de8728b0d0254c45b3711235700fe3 |
+| SSL-imnet-99k-rcp-s2 (`ssl_imnet_99k_rcp_s2`) | `mae_imagenet99k_rcp_s2` | recipe runs | 17 h 29 min | 0.4337 | 30296b22342fa39643bbe367dfd5c1d6a7c75c3944b690b781adad3b460f40ca |
+
+\* Power cut on 2026-12-09 at about 08:36 CET; the runs were restarted at 09:25 CET (`deviations.md`,
+deviation 20). Wall-clock is from launch to the epoch-399 checkpoint; training time excludes the 49 minutes
+without power. SSL-colon-s2 resumed from the end of epoch 299 (its newest checkpoint, epoch 378, was truncated
+by the cut), so epochs 300-378 were run twice (about 3.5 h); SSL-imnet-99k-s2 resumed from the save written
+during epoch 353 and continued at epoch 354. The baseline pair (2026-12-08 15:45 to 2026-12-09) and the
+recipe pair (2026-12-09 13:52 to 2026-12-10) ran one run per GPU, as for runs 1-4.
 
 ## Stored arguments of the other encoders
 
