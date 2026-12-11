@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""H3-B2 with SSL-Colon-SSL4GIE at the rate of SSL-Colon-rcp s0 (deviation 18, sensitivity analysis).
+"""H3-B2 with SSL-Colon-S4G-pub at the rate of SSL-Colon-S4G s0 (deviation 18, sensitivity analysis).
 
 ssl_colon_rcp_s{0,1} - ssl_colon_ssl4gie, black occlusion, geo, TOST at +/- 0.02 with Holm over the two
-runs, as recipe_analysis.py. SSL-Colon-SSL4GIE takes the refitted cell from --refit where one exists
+runs, as recipe_analysis.py. SSL-Colon-S4G-pub takes the refitted cell from --refit where one exists
 (scripts/run_ssl4gie_rcp_rate.sh) and the primary cell from --base otherwise. Both checkpoints (best
 validation loss, best validation AUROC). The primary H3-B2 is recomputed from --base as a reference.
 Also reports blur and the per-cell rates. Writes ssl4gie_rcp_rate_b2.csv and ssl4gie_rcp_rate_cells.csv.
@@ -51,7 +51,7 @@ def main() -> int:
                               "clean_primary": v[("geo", MODEL, r, k)]["clean"],
                               "clean_refit": refit[("geo", "refit", r, k)]["clean"]})
         v.update(refit)
-        for variant, ref in (("primary rate (SSL-Colon s0)", MODEL), ("rate of SSL-Colon-rcp s0", "refit")):
+        for variant, ref in (("primary rate (SSL-Colon s0)", MODEL), ("rate of SSL-Colon-S4G s0", "refit")):
             for fam in ("occlusion", "blur"):
                 rr = [P.test_row(P.deg(v, "geo", s, P.FAMILIES[fam]) - P.deg(v, "geo", ref, P.FAMILIES[fam]),
                                  checkpoint=kind, ssl4gie=variant, family=fam, comparison=f"{s} - {MODEL}") for s in RCP]

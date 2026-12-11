@@ -28,7 +28,7 @@ import phase3_analysis as P  # noqa: E402
 
 
 def rcp_runs():
-    """SSL-Colon-rcp runs, then SSL-ImNet-99k-rcp runs (s0, s1 by default)."""
+    """SSL-Colon-S4G runs, then SSL-ImNet-99k-S4G runs (s0, s1 by default)."""
     return P.runs_of("ssl_colon_rcp") + P.runs_of("ssl_imnet_99k_rcp")
 
 

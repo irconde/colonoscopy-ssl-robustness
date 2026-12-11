@@ -188,3 +188,12 @@ Each entry: date, what, why. Entries are appended, never edited.
     viewport mask was found during a check of the preprocessing prompted by a colleague who reviewed the
     revised manuscript (not one of the journal's reviewers), as in entries 17 and 18. No code,
     configuration or registered plan changes.
+
+22. **2026-12-11, display labels of three encoders (reporting only).** The revised manuscript and Additional
+    file 1 label the encoders pretrained with the SSL4GIE recipe SSL-Colon-S4G and SSL-ImNet-99k-S4G
+    (previously SSL-Colon-rcp and SSL-ImNet-99k-rcp) and the released checkpoint of Sanderson and
+    Matuszewski SSL-Colon-S4G-pub (previously SSL-Colon-SSL4GIE), because the suffix -rcp did not name the
+    recipe. Model keys, configurations, checkpoints, file names, and both analysis plans are unchanged
+    (`ssl_colon_rcp_s*` = SSL-Colon-S4G, `ssl_imnet_99k_rcp_s*` = SSL-ImNet-99k-S4G, `ssl_colon_ssl4gie` =
+    SSL-Colon-S4G-pub). No data, analysis, or result changed. `scripts/supplementary_r1.py` now prints the
+    new labels and the panel titles used in Additional file 1.

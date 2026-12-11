@@ -47,11 +47,11 @@ ENCODERS = {
     "ssl_imnet_99k_s1": ("SSL-ImNet-99k s1", "Submitted MAE recipe (pixel loss)", BLUE, "--"),
     "ssl_colon_s0": ("SSL-Colon s0", "Submitted MAE recipe (pixel loss)", ORANGE, "-"),
     "ssl_colon_s1": ("SSL-Colon s1", "Submitted MAE recipe (pixel loss)", ORANGE, "--"),
-    "ssl_colon_ssl4gie": ("SSL-Colon-SSL4GIE", "SSL4GIE MAE recipe", MAGENTA, "-"),
-    "ssl_imnet_99k_rcp_s0": ("SSL-ImNet-99k-rcp s0", "SSL4GIE MAE recipe", BLUE, "-"),
-    "ssl_imnet_99k_rcp_s1": ("SSL-ImNet-99k-rcp s1", "SSL4GIE MAE recipe", BLUE, "--"),
-    "ssl_colon_rcp_s0": ("SSL-Colon-rcp s0", "SSL4GIE MAE recipe", ORANGE, "-"),
-    "ssl_colon_rcp_s1": ("SSL-Colon-rcp s1", "SSL4GIE MAE recipe", ORANGE, "--"),
+    "ssl_colon_ssl4gie": ("SSL-Colon-S4G-pub", "SSL4GIE MAE recipe", MAGENTA, "-"),
+    "ssl_imnet_99k_rcp_s0": ("SSL-ImNet-99k-S4G s0", "SSL4GIE MAE recipe", BLUE, "-"),
+    "ssl_imnet_99k_rcp_s1": ("SSL-ImNet-99k-S4G s1", "SSL4GIE MAE recipe", BLUE, "--"),
+    "ssl_colon_rcp_s0": ("SSL-Colon-S4G s0", "SSL4GIE MAE recipe", ORANGE, "-"),
+    "ssl_colon_rcp_s1": ("SSL-Colon-S4G s1", "SSL4GIE MAE recipe", ORANGE, "--"),
     "ssl_imnet_99k_np": ("SSL-ImNet-99k norm-pix", "Norm-pix MAE (supplementary)", BLUE, "-"),
     "ssl_colon_np": ("SSL-Colon norm-pix", "Norm-pix MAE (supplementary)", ORANGE, "-"),
 }
@@ -196,7 +196,7 @@ def setup_mpl():
     return plt
 
 
-SHORT = {"Supervised and public MAE": "Supervised, public MAE", "Submitted MAE recipe (pixel loss)": "Submitted MAE recipe",
+SHORT = {"Supervised and public MAE": "Supervised, public MAE", "Submitted MAE recipe (pixel loss)": "Baseline MAE recipe",
          "SSL4GIE MAE recipe": "SSL4GIE MAE recipe", "Norm-pix MAE (supplementary)": "Norm-pix MAE"}
 
 
@@ -366,15 +366,15 @@ PRETRAIN_RUNS = {  # run directory -> (encoder key, loss target)
 def pretrain_curves(root: Path, out: Path):
     plt = setup_mpl()
     fig, axes = plt.subplots(1, 3, figsize=(7.2, 2.4))
-    panels = {"Submitted recipe (pixel loss)": [], "Norm-pix, submitted optimisation": [], "SSL4GIE recipe (norm-pix)": []}
+    panels = {"Baseline recipe (pixel loss)": [], "Norm-pix, baseline optimization": [], "SSL4GIE recipe (norm-pix)": []}
     rows = []
     for run, (m, _) in PRETRAIN_RUNS.items():
         log = [json.loads(x) for x in (root / run / "ckpts" / "log.txt").read_text().splitlines() if x.strip()]
         df = pd.DataFrame(log)
         df["model"] = m
         rows.append(df)
-        key = ("SSL4GIE recipe (norm-pix)" if "rcp" in m else "Norm-pix, submitted optimisation" if m.endswith("_np")
-               else "Submitted recipe (pixel loss)")
+        key = ("SSL4GIE recipe (norm-pix)" if "rcp" in m else "Norm-pix, baseline optimization" if m.endswith("_np")
+               else "Baseline recipe (pixel loss)")
         panels[key].append((m, df))
     for ax, (title, runs) in zip(axes, panels.items()):
         for m, df in runs:

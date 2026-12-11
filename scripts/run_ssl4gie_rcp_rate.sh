@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# SSL-Colon-SSL4GIE refitted with the rate of SSL-Colon-rcp s0 (deviation 18, post hoc, raised in internal
-# review). The primary grid gives SSL-Colon-SSL4GIE the rate selected for SSL-Colon s0 (analysis_plan.md,
+# SSL-Colon-S4G-pub refitted with the rate of SSL-Colon-S4G s0 (deviation 18, post hoc, raised in internal
+# review). The primary grid gives SSL-Colon-S4G-pub the rate selected for SSL-Colon s0 (analysis_plan.md,
 # section 2). For H3-B2 (phase3_plan.md, section 7) the released checkpoint is a further run of the SSL4GIE
-# recipe, so this sensitivity analysis gives it the rate of SSL-Colon-rcp s0, as each s1 run takes the rate
+# recipe, so this sensitivity analysis gives it the rate of SSL-Colon-S4G s0, as each s1 run takes the rate
 # of the s0 run of its corpus and recipe. Only the geo cells where the two rates differ are refitted; the
 # other cells are the primary runs. Training, checkpoint selection, thresholds and evaluation (Phase 2 and
 # Phase 3 SUN packs, best-validation-loss and best-validation-AUROC weights) are those of run_cv_grid.sh

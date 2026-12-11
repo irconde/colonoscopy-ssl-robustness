@@ -28,7 +28,7 @@ Endoscopy" ([IEEE Access, 2024](https://ieeexplore.ieee.org/document/10478725); 
 distributed under the Apache License 2.0. Under `src/colonoscopy_ssl_robustness/`, the model wrappers
 (`models/models.py`), the DPT decoder (`models/DPT_decoder.py`, unchanged), the copy of the MAE code in `models/mae/`
 and the initial versions of `classification/train_classification.py` and `classification/eval_classification.py`
-derive from that release; all except the DPT decoder have been modified for this study. The SSL-Colon-SSL4GIE encoder is the HyperKvasir MAE checkpoint released with
+derive from that release; all except the DPT decoder have been modified for this study. The SSL-Colon-S4G-pub encoder is the HyperKvasir MAE checkpoint released with
 SSL4GIE (CC BY-NC 4.0), and the SSL4GIE-recipe pretraining runs reuse the arguments stored in that checkpoint.
 
 ## Branches, plans and results
@@ -129,10 +129,23 @@ encoder weights under `checkpoints/pretrained/vit_b/` with the file names given 
 | `ssl_imnet` | SSL-ImNet, official MAE ImageNet-1k encoder | `mae_pretrain_vit_base.pth` |
 | `ssl_imnet_99k_s0`, `ssl_imnet_99k_s1` | MAE, ImageNet-1k subsets of 99,417 images | `docs/revision/mae_runs.md` |
 | `ssl_colon_s0`, `ssl_colon_s1` | SSL-Colon, MAE on unlabeled GI endoscopy images (HyperKvasir-unlabeled, artefact-cleaned) | `docs/revision/mae_runs.md` |
-| `ssl_colon_ssl4gie` | MAE on HyperKvasir-unlabeled released with SSL4GIE | Sanderson and Matuszewski |
+| `ssl_colon_ssl4gie` | SSL-Colon-S4G-pub, MAE on HyperKvasir-unlabeled released with SSL4GIE | Sanderson and Matuszewski |
 | `ssl_colon_np`, `ssl_imnet_99k_np` | As s0, with normalised pixel targets (exploratory) | `docs/revision/exploratory_normpix.md` |
-| `ssl_colon_rcp_s{0,1}`, `ssl_imnet_99k_rcp_s{0,1}` | MAE with the SSL4GIE recipe | `docs/revision/phase3_plan.md`, section 7 |
+| `ssl_colon_rcp_s{0,1}`, `ssl_imnet_99k_rcp_s{0,1}` | SSL-Colon-S4G, SSL-ImNet-99k-S4G, MAE with the SSL4GIE recipe | `docs/revision/phase3_plan.md`, section 7 |
 | `ssl_colon` | SSL-Colon checkpoint of the submitted experiments | `docs/revision/mae_runs.md` |
+
+### Encoder labels
+
+The revised manuscript and Additional file 1 label three encoders differently from their keys:
+
+| Paper label | Key |
+|---|---|
+| SSL-Colon-S4G s0/s1/s2 | `ssl_colon_rcp_s0`, `ssl_colon_rcp_s1`, `ssl_colon_rcp_s2` |
+| SSL-ImNet-99k-S4G s0/s1/s2 | `ssl_imnet_99k_rcp_s0`, `ssl_imnet_99k_rcp_s1`, `ssl_imnet_99k_rcp_s2` |
+| SSL-Colon-S4G-pub | `ssl_colon_ssl4gie` |
+
+The analysis plans and the earlier deviation entries use the earlier labels (SSL-Colon-rcp, SSL-ImNet-99k-rcp,
+SSL-Colon-SSL4GIE); see deviation 22 in `docs/revision/deviations.md`.
 
 MAE pretraining of the revision encoders:
 
