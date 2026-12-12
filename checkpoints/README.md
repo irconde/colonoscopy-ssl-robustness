@@ -16,6 +16,12 @@ checkpoints/
    │     ├─ selected_lr, selected_run, lr_source, DONE
    │     ├─ robustness/ robustness_valauroc/        # Phase 2 battery
    │     └─ phase3/ phase3_valauroc/ polypgen/      # Phase 3 evaluations
+   ├─ cv_mask/               # geo grid fine-tuned with the common viewport mask (run_cv_mask.sh, run_cv_mask_s2.sh;
+   │                         # deviations 19 and 20), same layout as cv/geo; <model>_self = s2 at its own rate
+   ├─ cv_sensitivity/<arm>/  # fine-tuning protocol arms sa, sb, sa_s1self (run_sensitivity_protocol.sh, deviation 17)
+   ├─ cv_ssl4gie_rcp_rate/   # SSL-Colon-S4G-pub at the rate of SSL-Colon-S4G s0 (run_ssl4gie_rcp_rate.sh, deviation 18)
+   ├─ cv_lrcheck/            # non-selected candidate rates of the s0 runs (run_lr_candidate_check.sh)
+   ├─ cv_rcp_s1self/         # SSL4GIE-recipe s1 runs at their own rate (run_rcp_s1self.sh)
    └─ sun_<experiment>_<model>_seed<seed>/          # submitted experiments (scripts/run_sun_*.sh)
 ```
 

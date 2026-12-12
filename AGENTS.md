@@ -41,7 +41,7 @@ This repository hosts the reference implementation for the paper *Benchmarking s
    - MAE pretraining: `scripts/pretrain/launch_mae.sh CORPUS_ROOT SEED OUT_DIR [GPU]`
    - Classification training: `python -m colonoscopy_ssl_robustness.classification.train_classification ...`
    - Evaluation of a fine-tuned checkpoint: the same entry point with an evaluation-only config and `--parent-checkpoint`.
-4. The revision grids run through `scripts/run_cv_grid.sh` and `scripts/run_phase3_eval.sh`; `scripts/run_exps.sh` runs every experiment config of a directory.
+4. The revision grids run through `scripts/run_cv_grid.sh` and `scripts/run_phase3_eval.sh`; `scripts/run_exps.sh` runs every experiment config of a directory. The post hoc analyses (deviations 17 to 20) use `scripts/run_cv_mask.sh`, `run_cv_mask_s2.sh`, `run_s2_pretrain.sh`, `run_sensitivity_protocol.sh`, `run_ssl4gie_rcp_rate.sh`, `run_lr_candidate_check.sh` and `run_rcp_s1self.sh`; the README lists them with their analysis scripts.
 5. Never commit results (reports, CSV tables, figures): they are kept outside this public repository. Analysis scripts write to git-ignored folders.
 
 ## Contribution Notes

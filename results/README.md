@@ -11,6 +11,11 @@ results/
                        # exploratory_normpix.py
 ```
 
+The post hoc scripts (`viewport_black_measure.py`, `viewport_black_analysis.py`, `build_viewport_mask.py`,
+`eval_viewport_mask.py`, `summarize_viewport_mask.py`, `mask_grid_analysis.py`, `recipe_corpus_test.py`,
+`sensitivity_protocol_analysis.py`, `lr_candidate_check.py`, `rcp_s1self_analysis.py`) take an output folder
+argument; folders under `results/` keep their outputs out of version control.
+
 `scripts/phase3_analysis.py`, `scripts/recipe_analysis.py` and the figures of `scripts/secondary_outputs.py` write by
 default to `docs/revision/phase3/` and `docs/revision/figures/`, which are git-ignored. Every analysis script accepts
 an output option to write elsewhere.

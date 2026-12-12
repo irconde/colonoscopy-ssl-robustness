@@ -197,3 +197,16 @@ Each entry: date, what, why. Entries are appended, never edited.
     (`ssl_colon_rcp_s*` = SSL-Colon-S4G, `ssl_imnet_99k_rcp_s*` = SSL-ImNet-99k-S4G, `ssl_colon_ssl4gie` =
     SSL-Colon-S4G-pub). No data, analysis, or result changed. `scripts/supplementary_r1.py` now prints the
     new labels and the panel titles used in Additional file 1.
+
+23. **2026-12-12, code of the post hoc mask and recipe analyses made public (no result changes).** The per-frame
+    black measures and class separation, the construction of the common viewport mask M, the test-time mask
+    evaluation and its summary, the original-versus-masked grid contrasts (with the s2 runs of deviation 20)
+    and the recipe-versus-corpus contrasts had run from an internal results folder, with fixed workstation
+    paths, so the public code could not rebuild M or any common-mask result. The scripts are added with
+    command-line paths instead of fixed ones and no change to their computations: `scripts/viewport_black_measure.py`,
+    `viewport_black_analysis.py` (which also writes the black fraction by class reported in the article, formerly
+    computed by an internal table script), `build_viewport_mask.py` (which also prints the SHA-256 of M),
+    `eval_viewport_mask.py`, `summarize_viewport_mask.py`, `mask_grid_analysis.py` and `recipe_corpus_test.py`.
+    On 2026-12-12, run from a clean checkout on the workstation, they reproduced every internal output byte for
+    byte (the test-time evaluation was rerun for one cell, r0f0), and M with the SHA-256 given in entry 19. M stays
+    unversioned and is rebuilt from the SUN frames. No configuration, registered plan, data or result changes.
